@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --font-poppins: Poppins, sans-serif;
+  
+  --color-primary: #058279;
+  --color-secondary: #5DC695;
+  --color-highlight: "#FFC721";
+  --color-action: "#F57E26";
+  --color-soft: "#81AEF6";
+  --color-romantic: "#FC8975";
+
+  /* Colores específicos del diseño */
+  --color-button-primary: #67D19F;
+  --color-button-secondary: #F57E26;
+  --color-button-shadow: #FFC721;
+  --color-dot-active-outer: #67D19F;
+  --color-dot-active-inner: #FFC721;
+  --color-dot-inactive: #FFFFFF;
+  --color-overlay: rgba(5, 130, 121, 0.5);
+  --color-border: #E0E0E0;
+
+  /* Color de marca */
+  --brand-color: #D3133A;
+  --brand-color-dark: #B10B2E;
+}

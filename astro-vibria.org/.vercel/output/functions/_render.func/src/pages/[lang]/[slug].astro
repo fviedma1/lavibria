@@ -1,0 +1,96 @@
+---
+export const prerender = false;
+
+import {
+  getCategoryBySlug,
+  getCategorySlugsByIds,
+  getSubcategoriesAndPosts,
+} from "../../lib/navbar";
+import { getPostContent } from "../../lib/wp";
+import Header from "../../components/HeaderComponent.astro";
+import Footer from "../../components/FooterComponent.astro";
+import "../../styles/global.css";
+
+const { lang = "ca" } = Astro.params;
+const { slug } = Astro.params || {};
+const safeSlug = slug || "default-slug";
+
+const categoriesIds = await getCategoryBySlug(safeSlug);
+const categoriesSlugs = await getCategorySlugsByIds(categoriesIds);
+console.log(categoriesSlugs);
+
+const subcategories = await getSubcategoriesAndPosts(categoriesSlugs[0].id);
+console.log(subcategories);
+
+const post = await getPostContent(safeSlug, lang);
+
+if (!post) {
+  return Astro.redirect(`/${lang}/404`);
+}
+
+// Obtener el nombre de la primera categoría o usar un valor por defecto
+const categoryName = categoriesSlugs[0]?.name || "Categoría";
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{post.title}</title>
+  </head>
+  <body class="bg-white">
+    <Header {lang} />
+
+    <!-- Sección del título de categoría dinámico - ahora con color rojo como en la imagen -->
+    <div class="bg-[#D3133A] text-white py-4">
+      <div class="text-center">
+        <h1 class="text-xl font-bold">{categoryName}</h1>
+      </div>
+    </div>
+
+    <!-- Contenedor principal con padding adicional -->
+    <main class="container mx-auto px-4 pb-8 pt-8 max-w-4xl">
+      <!-- Se añadió padding-top de 8 -->
+      <article class="prose prose-base max-w-none">
+        {
+          post.featuredImage && (
+            <img
+              src={post.featuredImage || "/placeholder.svg"}
+              alt={post.title}
+              class="w-full h-auto rounded-lg mb-6"
+            />
+          )
+        }
+
+        <h1 class="text-2xl font-bold text-gray-900 mb-4">
+          {post.title}
+        </h1>
+
+        <div
+          set:html={post.content}
+          class="prose max-w-none text-gray-700 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:my-2"
+        />
+      </article>
+    </main>
+    <Footer />
+    <style>
+      body {
+        font-family: Poppins, sans-serif;
+        line-height: 1.6;
+      }
+      .prose {
+        font-size: 0.95rem;
+      }
+    </style>
+  </body>
+</html>
+
+<style>
+  body {
+    padding-top: 3.5rem; /* Ajusta esto según el tamaño del header */
+  }
+
+  main {
+    padding-top: 3.5rem; /* Este padding asegura que el contenido no quede oculto debajo del header fijo */
+  }
+</style>

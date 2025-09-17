@@ -1,0 +1,354 @@
+---
+// Importar funciones
+import { getSlides } from "../lib/slide";
+import { getCurrentLanguage } from "../lib/lang";
+
+// Obtener idioma y slides
+const { lang } = Astro.props;
+const language = lang || getCurrentLanguage(Astro.url.pathname);
+const slidesData = await getSlides(language);
+
+// Función para determinar el tipo de contenido y construir la URL correcta
+const getContentUrl = (post, language) => {
+  // Para debugging - registrar lo que recibimos
+  // console.log('Post data:', { 
+  //   id: post.id, 
+  //   type: post.type, 
+  //   slug: post.slug,
+  //   categories: post.categories 
+  // });
+  
+  // Si hay una URL personalizada en ACF, usarla directamente
+  if (post.acf?.link) {
+    // console.log(`Using custom ACF link: ${post.acf.link}`);
+    return post.acf.link;
+  }
+  
+  // Obtener el slug de manera más robusta
+  let slug = '';
+  
+  // Intentar obtener slug de diferentes fuentes
+  if (post.slug) {
+    slug = post.slug;
+  } else if (post.link) {
+    // Extraer slug desde la URL si está disponible
+    const urlParts = post.link.split('/').filter(Boolean);
+    slug = urlParts[urlParts.length - 1];
+  }
+  
+  if (!slug) {
+    // console.warn('No slug found for post:', post.id);
+    return '#'; // Fallback si no se encuentra slug
+  }
+  
+  // Determinar el tipo de contenido basado en múltiples criterios
+  const isExperiencia = 
+    post.type === 'experiencia' || 
+    post.post_type === 'experiencia' ||
+    (post.categories && 
+      (post.categories.includes('experiencias') || 
+      post.categories.some(cat => typeof cat === 'object' && cat.slug === 'experiencias')));
+  
+  const isOferta = 
+    post.type === 'oferta' || 
+    post.post_type === 'oferta' ||
+    (post.categories && 
+      (post.categories.includes('ofertas') || 
+      post.categories.some(cat => typeof cat === 'object' && cat.slug === 'ofertas')));
+  
+  // Generar URL basada en el tipo detectado
+  let url;
+  if (isExperiencia) {
+    url = `/${language}/experiencies/${slug}`;
+    return url;
+  } 
+  else if (isOferta) {
+    url = `/${language}/ofertes/${slug}`;
+    return url;
+  }
+  
+  // Si no se puede determinar, intentar obtener información detallada si está disponible
+  if (post.categories && post.categories.length > 0) {
+    // console.log('Categories found:', post.categories);
+    // Se podría intentar determinar un tipo basado en la primera categoría
+  }
+  
+  // URL estándar como último recurso
+  url = `/${language}/${slug}`;
+  // console.log(`Generated standard URL: ${url}`);
+  return url;
+};
+
+// Mapear datos desde WordPress/ACF
+const slides = slidesData.map((post) => {
+  const url = getContentUrl(post, language);
+  // console.log(`Post ${post.id} final URL: ${url}`);
+  
+  return {
+    id: post.id,
+    title: post.acf?.titol || post.title.rendered,
+    subtitle: post.acf?.subtitol || "",
+    description: post.acf?.contingut || "",
+    type: post.type || post.post_type || "post",
+    categories: post.categories || [],
+    buttonUrl: url,
+    featuredImage: post.acf?.imatge?.url || "/default-image.jpg",
+  };
+});
+
+// Texto del botón por idioma
+const buttonDefaultText = {
+  ca: "SABER MÉS",
+  es: "SABER MÁS",
+  en: "LEARN MORE",
+};
+---
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+</style>
+
+<div class="relative w-full max-w-full mx-auto overflow-hidden">
+  <div class="relative w-full h-[600px] overflow-hidden" id="slidesWrapper">
+    {
+      slides.map((slide, index) => (
+        <div
+          class="slide absolute top-0 left-0 w-full h-full transition-all duration-1000 ease-[cubic-bezier(0.65,0,0.35,1)] z-[1]"
+          data-active={index === 0 ? "true" : "false"}
+          style={`transform: translateX(${index === 0 ? 0 : 100}%); z-index: ${index === 0 ? 2 : 1}`}
+        >
+          <div class="relative px-4 sm:px-8 text-white h-full flex flex-col justify-end items-start text-left pb-20 z-[2]">
+            <h2
+              class="slide-title text-4xl font-bold mb-2 leading-tight [text-shadow:1.2px_1.2px_var(--color-button-shadow)]"
+              set:html={slide.title}
+            />
+            {slide.subtitle && (
+              <p
+                class="slide-subtitle text-xl font-bold mb-3 [text-shadow:0_1px_2px_rgba(0,0,0,0.2)]"
+                set:html={slide.subtitle}
+              />
+            )}
+            <div
+              class="slide-description text-base mb-6 max-w-[90%] leading-normal [text-shadow:0_1px_2px_rgba(0,0,0,0.2)]"
+              set:html={slide.description}
+            />
+            <a
+              href={slide.buttonUrl}
+              class={`w-[151px] h-[34px] rounded-full font-bold uppercase text-sm shadow-[0_4px_0_var(--color-button-shadow)] hover:-translate-y-[3px] hover:shadow-[0_6px_0_var(--color-button-shadow)] active:translate-y-[1px] active:shadow-[0_2px_0_var(--color-button-shadow)] transition-all 
+              bg-[var(--color-button-primary)]
+              flex items-center justify-center text-white no-underline z-[3] relative pointer-events-auto`}
+            >
+              {buttonDefaultText[language]}
+            </a>
+          </div>
+
+          {/* Capa de imagen de fondo desde ACF */}
+          <div
+            class="absolute top-0 left-0 w-full h-full bg-cover bg-center bg-no-repeat z-[-2]"
+            style={`background-image: url('${slide.featuredImage}')`}
+          />
+
+          {/* Overlay oscuro */}
+          <div class="absolute top-0 left-0 w-full h-full bg-[var(--color-overlay)] z-[-1]" />
+          
+          {/* Enlace que cubre todo el slide, como en las cards */}
+          <a 
+            href={slide.buttonUrl} 
+            class="absolute inset-0 z-[1]" 
+            aria-label={`Ver más sobre ${slide.title}`}
+          >
+            <span class="sr-only">{buttonDefaultText[language]}</span>
+          </a>
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- Navegación con mayor z-index para que funcione sobre el enlace -->
+  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-3 z-[20]">
+    {
+      slides.map((_, index) => (
+        <button
+          class="nav-dot w-4 h-4 rounded-full border-none cursor-pointer transition-all bg-[var(--color-dot-inactive)]"
+          data-index={index}
+          aria-label={`Ir a slide ${index + 1}`}
+        />
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const initSlideshow = () => {
+    const slidesWrapper = document.querySelector("#slidesWrapper");
+    const slides = document.querySelectorAll(".slide");
+    const dots = document.querySelectorAll(".nav-dot");
+
+    if (!slidesWrapper || slides.length === 0) return;
+
+    let currentIndex = 0;
+    let slideInterval = null;
+    let touchStartX = 0;
+    let touchEndX = 0;
+    let isAnimating = false;
+
+    const updateSlides = (direction = 'next') => {
+      if (isAnimating) return;
+      isAnimating = true;
+      
+      const nextIndex = direction === 'next' 
+        ? (currentIndex + 1) % slides.length 
+        : (currentIndex - 1 + slides.length) % slides.length;
+
+      // Preparar animación
+      (slides[currentIndex] as HTMLElement).style.transition = 'transform 1000ms cubic-bezier(0.65,0,0.35,1)';
+      (slides[nextIndex] as HTMLElement).style.transition = 'transform 1000ms cubic-bezier(0.65,0,0.35,1)';
+      
+      // Mover slides
+      (slides[currentIndex] as HTMLElement).style.transform = direction === 'next' ? 'translateX(-100%)' : 'translateX(100%)';
+      (slides[nextIndex] as HTMLElement).style.transform = 'translateX(0)';
+      (slides[nextIndex] as HTMLElement).style.zIndex = '2';
+      (slides[currentIndex] as HTMLElement).style.zIndex = '1';
+
+      // Actualizar estado después de la animación
+      setTimeout(() => {
+        (slides[currentIndex] as HTMLElement).style.transition = 'none';
+        (slides[currentIndex] as HTMLElement).style.transform = direction === 'next' ? 'translateX(100%)' : 'translateX(-100%)';
+        
+        currentIndex = nextIndex;
+        updateDots();
+        isAnimating = false;
+      }, 1000);
+    };
+
+    const updateDots = () => {
+      dots.forEach((dot, index) => {
+        dot.classList.toggle("active", index === currentIndex);
+        dot.setAttribute("aria-current", index === currentIndex ? "true" : "false");
+      });
+    };
+
+    const nextSlide = () => {
+      updateSlides('next');
+    };
+
+    const prevSlide = () => {
+      updateSlides('prev');
+    };
+
+    const startAutoplay = () => {
+      if (slideInterval) clearInterval(slideInterval);
+      slideInterval = setInterval(nextSlide, 4000);
+    };
+
+    const touchStartListener = (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    };
+
+    const touchEndListener = (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      handleSwipe();
+    };
+
+    const handleSwipe = () => {
+      const swipeThreshold = 50;
+      if (touchEndX < touchStartX - swipeThreshold) nextSlide();
+      if (touchEndX > touchStartX + swipeThreshold) prevSlide();
+    };
+
+    slidesWrapper.addEventListener("touchstart", touchStartListener);
+    slidesWrapper.addEventListener("touchend", touchEndListener);
+
+    const dotClickHandlers = [];
+    dots.forEach((dot) => {
+      const dotIndex = parseInt(dot.getAttribute("data-index") || "0");
+      const clickHandler = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        if (dotIndex === currentIndex || isAnimating) return;
+        
+        const direction = dotIndex > currentIndex ? 'next' : 'prev';
+        currentIndex = dotIndex;
+        updateSlides(direction);
+      };
+      dotClickHandlers.push(clickHandler);
+      dot.addEventListener("click", clickHandler);
+    });
+
+    // Inicializar
+    slides.forEach((slide, index) => {
+      (slide as HTMLElement).style.transform = index === 0 ? 'translateX(0)' : 'translateX(100%)';
+      (slide as HTMLElement).style.zIndex = index === 0 ? '2' : '1';
+    });
+    
+    updateDots();
+    startAutoplay();
+
+    return () => {
+      if (slideInterval) clearInterval(slideInterval);
+      slidesWrapper.removeEventListener("touchstart", touchStartListener);
+      slidesWrapper.removeEventListener("touchend", touchEndListener);
+      dots.forEach((dot, index) => {
+        dot.removeEventListener("click", dotClickHandlers[index]);
+      });
+    };
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initSlideshow);
+  } else {
+    initSlideshow();
+  }
+</script>
+
+<style>
+:root {
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Or more specifically target just your component */
+#slidesWrapper, 
+.slide-title, 
+.slide-subtitle, 
+.slide-description {
+  font-family: 'Poppins', sans-serif;
+}
+
+  .slide {
+    will-change: transform;
+  }
+
+  .nav-dot.active {
+    background-color: transparent;
+    border: 2px solid var(--color-dot-active-outer);
+    position: relative;
+  }
+
+  .nav-dot.active::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-dot-active-inner);
+  }
+
+  @media (min-width: 768px) {
+    .slide-title {
+      font-size: 56px;
+      line-height: 1.2;
+    }
+
+    .slide-subtitle {
+      font-size: 24px;
+    }
+
+    .slide-description {
+      font-size: 18px;
+    }
+  }
+</style>

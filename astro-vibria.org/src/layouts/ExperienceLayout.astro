@@ -1,0 +1,74 @@
+---
+const { title } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="ca" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">	
+    <title>{title || "Títol per defecte"}</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            padding-top: 3.5rem;
+            background-color: white;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1.25rem;
+            }
+            
+            body {
+                padding-top: 3rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white antialiased">
+    <!-- Header area -->
+    <div class="full-width">
+        <slot name="header" />
+    </div>
+    
+    <!-- Main content -->
+    <main class="container py-8">
+        <!-- Back button -->
+        <div class="mb-6">
+            <slot name="backlink" />
+        </div>
+        
+        <!-- Title section -->
+        <div>
+            <slot name="title-centered" />
+        </div>
+        
+        <!-- Main content -->
+        <div class="w-full">
+            <slot name="main-content" />
+        </div>
+        
+        <!-- Signature -->
+        <div class="mt-12 pt-8 border-t border-gray-200">
+            <slot name="signature" />
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <div class="full-width mt-12">
+        <slot name="footer" />
+    </div>
+</body>
+</html>

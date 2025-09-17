@@ -1,0 +1,24 @@
+= Guia de Configuració de WordPress Headless
+
+Per configurar WordPress en mode headless, segueix els següents passos:
+
+== Modificar el Fitxer `functions.php`
+
+1. Ves a la carpeta `wp-content > themes > el-nom-del-tema > functions.php`.
+2. Afegeix el següent codi al fitxer `functions.php`:
+
+[source,php]
+----
+function disable_wp_frontend(){
+    if (is_admin() || strpos($_SERVER['REQUEST_URI'], '/wp-json/') === 0){
+        return;
+    }
+
+    wp_redirect('http://localhost:3000/');
+    exit;
+}
+
+add_action('template_redirect','disable_wp_frontend');
+----
+
+Amb aquests passos, ja tindràs configurat WordPress en mode headless. Això redireccionarà la interfície frontal a la web d'Astro.

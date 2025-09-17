@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ca" class="h-full">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width" />
+        <link rel="icon" type="image/png" href="/images/logo.png" />
+        <link rel="apple-touch-icon" href="/images/logo.png" />
+        <meta name="generator" content={Astro.generator} />
+        <title>La Vibria</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">	
+    </head>
+    <body class="flex flex-col min-h-screen">
+        <slot />
+    </body>
+</html>
+
+<style is:global>
+	:root {
+		overflow-x: hidden;
+	}
+	
+	html,
+	body {
+		margin: 0;
+		padding: 0;
+		width: 100%;
+		min-height: 100%;
+		overflow-x: hidden;
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+</style>

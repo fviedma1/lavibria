@@ -1,0 +1,131 @@
+---
+const { navigationItems, currentSlug, lang, activeColor = "#D3133A" } = Astro.props;
+---
+
+<!-- Single responsive menu that changes based on screen size -->
+<div class="responsive-menu font-poppins">
+  <div class="menu-container">
+    {
+      navigationItems.map((item) => (
+        <a
+          href={`/${lang}/${item.slug}`}
+          class={`menu-item ${item.slug === currentSlug ? "active" : ""}`}
+        >
+          {item.name}
+        </a>
+      ))
+    }
+  </div>
+</div>
+
+<style define:vars={{ activeColor }}>
+  /* Base menu styles */
+  .responsive-menu {
+    background: white;
+    z-index: 40; /* Cambiado de 50 a 40 para estar debajo del header */
+  }
+
+  .menu-container {
+    display: flex;
+  }
+
+  .menu-item {
+    color: #666;
+    text-decoration: none;
+    transition: color 0.3s;
+    font-weight: normal;
+    position: relative;
+  }
+
+  .menu-item.active {
+    color: var(--activeColor);
+    font-weight: 600;
+  }
+
+  @media (max-width: 767px) {
+    .responsive-menu {
+      width: 100%;
+      overflow-x: auto;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-left: 16px;
+      padding-right: 16px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+    }
+    .responsive-menu::-webkit-scrollbar {
+      display: none;
+    }
+    .menu-container {
+      flex-direction: row;
+      white-space: nowrap;
+      min-width: min-content;
+      gap: 8px;
+    }
+    .menu-item {
+      display: inline-flex;
+      padding: 0.5rem 0.75rem;
+      font-size: 1rem;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .menu-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: var(--activeColor);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .responsive-menu {
+      position: fixed;
+      top: 156px; 
+      left: 0;
+      width: auto;
+      min-width: 120px;
+      max-width: 240px;
+      padding-top: 20px;
+      padding-left: 20px;
+      float: none;
+      height: auto;
+      overflow-y: auto;
+      z-index: 40; /* Cambiado de 50 a 40 */
+    }
+    .menu-container {
+      flex-direction: column;
+      border-radius: 0;
+      overflow: hidden;
+    }
+    .menu-item {
+      display: block;
+      padding: 0.5rem 0;
+      font-size: 0.9rem;
+      line-height: 1.2;
+      border-bottom: none;
+      white-space: normal;     
+      word-break: break-word;  
+    }
+    .menu-item:hover {
+      color: var(--activeColor);
+    }
+    .menu-item.active {
+      color: var(--activeColor);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .menu-container {
+      gap: 4px;
+    }
+    .menu-item {
+      padding: 0.5rem;
+      font-size: 0.9rem;
+    }
+  }
+</style>

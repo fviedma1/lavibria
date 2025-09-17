@@ -1,0 +1,164 @@
+---
+export const prerender = false;
+import Layout from "../../../layouts/Layout.astro";
+import ExperienceLayout from "../../../layouts/ExperienceLayout.astro";
+import Header from "../../../components/HeaderComponent.astro";
+import Footer from "../../../components/FooterComponent.astro";
+import { getExperiencies } from "../../../lib/experiencies";
+import "../../../styles/global.css";
+
+const { lang = "ca" } = Astro.params;
+const { slug } = Astro.params;
+
+if (!slug) {
+  return Astro.redirect(`/${lang}/404`);
+}
+
+const experiences = await getExperiencies(lang);
+const experience = experiences.find(exp => exp.slug === slug);
+
+if (!experience) {
+  return Astro.redirect(`/${lang}/404`);
+}
+
+const categoryColor = "#D3133A";
+
+const texts = {
+  ca: {
+    backToExperiences: "Torna a experiències",
+    publishedOn: "Publicat el",
+    by: "per",
+    experienceTitle: "Experiència de voluntariat"
+  },
+  es: {
+    backToExperiences: "Volver a experiencias",
+    publishedOn: "Publicado el",
+    by: "por",
+    experienceTitle: "Experiencia de voluntariado"
+  },
+  en: {
+    backToExperiences: "Back to experiences",
+    publishedOn: "Published on",
+    by: "by",
+    experienceTitle: "Volunteer Experience"
+  }
+}[lang] || {
+  backToExperiences: "Back to experiences",
+  publishedOn: "Published on",
+  by: "by",
+  experienceTitle: "Volunteer Experience"
+};
+
+const formatDate = (dateString) => {
+  if (!dateString) return "";
+  const date = new Date(dateString);
+  return date.toLocaleDateString(
+    lang === "ca" ? "ca-ES" : lang === "es" ? "es-ES" : "en-US",
+    {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }
+  );
+};
+---
+
+<ExperienceLayout title={experience?.title || texts.experienceTitle}>
+  <!-- Header -->
+  <div slot="header">
+    <Header lang={lang} />
+    <div style={`background-color: ${categoryColor}; color: white;`} class="py-4">
+      <div class="container mx-auto text-center">
+        <h1 class="text-xl font-bold">{texts.experienceTitle}</h1>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back button -->
+  <div slot="backlink">
+    <a href={`/${lang}/experiencies-voluntariat-${lang}`} class="inline-flex items-center text-gray-600 hover:text-gray-800">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="m15 18-6-6 6-6"/></svg>
+      {texts.backToExperiences}
+    </a>
+  </div>
+
+  <!-- Title section -->
+  <div slot="title-centered" class="mb-8">
+    <h1 class="text-3xl font-bold mb-4 text-[#D3133A] text-center">{experience.title}</h1>
+    <div class="flex flex-wrap justify-between items-center text-sm text-gray-600 mb-4">
+      <div class="flex items-center">
+        {experience.date && (
+          <div class="mr-4">
+            <span>{texts.publishedOn} {formatDate(experience.date)}</span>
+          </div>
+        )}
+        {experience.author && (
+          <div>
+            <span>{texts.by} {experience.author}</span>
+          </div>
+        )}
+      </div>
+      {experience.tags && experience.tags.length > 0 && (
+        <div class="flex flex-wrap gap-2">
+          {experience.tags.map(tag => (
+            <span class="bg-gray-100 text-gray-800 text-xs font-medium px-2.5 py-1 rounded">
+              {typeof tag === 'string' ? tag : tag.name}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+    {experience.excerpt && (
+      <div class="text-lg text-gray-600 mb-4 font-light italic max-w-2xl mx-auto">
+        {experience.excerpt}
+      </div>
+    )}
+  </div>
+
+  <!-- Main content usando Tailwind para columnas e imágenes -->
+  <div slot="main-content" class="container mx-auto px-4">
+    <div
+      set:html={experience.content}
+      class="prose max-w-none text-gray-700 
+             md:columns-2 columns-1 gap-8 my-8 
+             text-base leading-7
+             [&_p]:mb-6 
+             [&_h2]:mt-8 [&_h2]:mb-4 [&_h2]:font-semibold
+             [&_h3]:mt-6 [&_h3]:mb-3 [&_h3]:font-medium
+             [&_ul]:list-disc [&_ul]:pl-6 [&_li]:my-2 [&_ul]:mb-6
+             [&_img]:max-w-[65%] [&_img]:mx-auto [&_img]:my-6 [&_img]:rounded-lg [&_img]:shadow-sm [&_img]:block
+             [&_figure]:max-w-[65%] [&_figure]:mx-auto [&_figure]:my-6
+             [&_figcaption]:text-sm [&_figcaption]:text-center [&_figcaption]:text-gray-600 [&_figcaption]:mt-2"
+    />
+  </div>
+
+  <!-- Signature -->
+  <div slot="signature" class="text-center mt-12">
+    {experience.author && (
+      <p class="text-gray-700">{experience.author}</p>
+    )}
+  </div>
+
+  <!-- Footer -->
+  <div slot="footer">
+    <Footer />
+  </div>
+</ExperienceLayout>
+
+<style is:global>
+  /* Estilos necesarios que no se pueden hacer con Tailwind */
+  .prose img, .prose figure, .prose h2, .prose h3, .prose blockquote, .prose pre, .prose table {
+    break-inside: avoid;
+  }
+  
+  /* Caso especial para imágenes pequeñas que no se puede hacer solo con Tailwind */
+  .prose img[width] {
+    max-width: min(65%, attr(width px)) !important;
+  }
+  
+  @media (max-width: 768px) {
+    .prose img, .prose figure {
+      max-width: 85% !important;
+    }
+  }
+</style>

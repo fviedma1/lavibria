@@ -1,0 +1,229 @@
+---
+import { getExperienciesAndTags } from '../lib/experiencies';
+import { getCategoryColor } from "../lib/config.js";
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  lang?: string;
+  experience: any;
+  currentSlug?: string;
+}
+
+const { lang = 'ca', experience, currentSlug } = Astro.props;
+
+// Obtener el color de la categoría basado en el slug actual
+const categoryColor = getCategoryColor(currentSlug || `experiencies-voluntariat-${lang}`);
+
+// Calcular color hover (más oscuro)
+function darkenColor(color, amount = 20) {
+  const hex = color.replace('#', '');
+  const r = Math.max(0, parseInt(hex.substr(0, 2), 16) - amount);
+  const g = Math.max(0, parseInt(hex.substr(2, 2), 16) - amount);
+  const b = Math.max(0, parseInt(hex.substr(4, 2), 16) - amount);
+  return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+}
+
+const hoverColor = darkenColor(categoryColor);
+
+// Textos según idioma
+const texts = {
+  ca: {
+    noExperiences: 'No hi ha experiències disponibles',
+    readMore: 'Llegir més',
+    location: 'Ubicació',
+    date: 'Data'
+  },
+  es: {
+    noExperiences: 'No hay experiencias disponibles',
+    readMore: 'Leer más',
+    location: 'Ubicación',
+    date: 'Fecha'
+  },
+  en: {
+    noExperiences: 'No experiences available',
+    readMore: 'Read more',
+    location: 'Location',
+    date: 'Date'
+  }
+}[lang] || {
+  noExperiences: 'No experiences available',
+  readMore: 'Read more',
+  location: 'Location',
+  date: 'Date'
+};
+
+// Función para limitar texto a un número de caracteres
+function truncateText(text, maxLength = 120) {
+  if (!text) return '';
+  // Remove HTML tags for excerpt display
+  const plainText = text.replace(/<[^>]*>/g, '');
+  return plainText.length > maxLength ? plainText.substring(0, maxLength) + '...' : plainText;
+}
+
+// Handle different possible image property names
+const imageUrl = experience.featuredImage || experience.imageUrl || "/placeholder-voluntariat.jpg";
+
+// Handle different possible tag structures
+const tags = Array.isArray(experience.tags) 
+  ? experience.tags.map(tag => typeof tag === 'string' ? { id: tag, name: tag } : tag)
+  : [];
+
+// Use excerpt or description, whichever is available
+const description = experience.excerpt || experience.description || '';
+
+---
+
+<div 
+  class="experience-card relative overflow-hidden rounded-sm shadow-md border border-gray-200 bg-[#EAEAEA] hover:shadow-lg transition-shadow cursor-pointer flex flex-col min-h-[380px] w-full font-poppins" 
+  data-tags={JSON.stringify(tags.map(t => t.id || t.name || t) || [])}
+>
+  <!-- Title Banner -->
+  <div 
+    class="py-3 px-4 w-full text-center border-b border-gray-200"
+  >
+    <h3 class="text-lg font-bold line-clamp-2" style={`color: ${categoryColor};`}>
+      {experience.title}
+    </h3>
+  </div>
+  
+  <!-- Card Image (altura aumentada) -->
+  <div class="relative w-full h-48">
+    <img 
+      src={imageUrl} 
+      alt={experience.title} 
+      class="w-full h-full object-cover"
+      loading="lazy"
+    />
+  </div>
+  
+  <!-- Description Text -->
+  <div class="px-3 pt-3 flex-grow flex flex-col">
+    <p class="text-sm mb-3 overflow-hidden leading-tight flex-grow">
+      {truncateText(description, 140)}
+    </p>
+    
+    <!-- Tags section -->
+    <div class="flex flex-wrap justify-center gap-2 px-2 pb-3 mt-auto">
+      {tags.length > 0 && tags.slice(0, 3).map(tag => (
+        <button 
+          class="tag-button text-white px-3 py-1 rounded-full text-xs transition-colors duration-300 relative z-10" 
+          style={`background-color: ${categoryColor};`}
+          data-tag={tag.id || tag.name || tag}
+          data-category-color={categoryColor}
+          data-hover-color={hoverColor}
+        >
+          {tag.name || tag}
+        </button>
+      ))}
+    </div>
+  </div>
+  
+  {/* Link que cubre toda la card */}
+  <a 
+    href={currentSlug && currentSlug.includes('experiencies-erasmus') 
+      ? `/${lang}/experiencies-erasmus/${experience.slug}`
+      : currentSlug && currentSlug.includes('experiencies-practiques')
+        ? `/${lang}/experiencies-practiques/${experience.slug}`
+        : `/${lang}/experiencies/${experience.slug}`} 
+    class="absolute inset-0 z-0"
+    aria-label={`Ver detalles de ${experience.title}`}
+  >
+    <span class="sr-only">{texts.readMore}</span>
+  </a>
+</div>
+
+<script>
+  // Script para el filtrado de experiencias por tags
+  document.addEventListener('DOMContentLoaded', () => {
+    const tagButtons = document.querySelectorAll('.tag-button');
+    const experienceCards = document.querySelectorAll('.experience-card');
+    let activeTag = null;
+    
+    // Función para filtrar experiencias
+    function filterExperiences(tagId) {
+      // Si se hace clic en el mismo tag activo, desactivar el filtro
+      if (activeTag === tagId) {
+        activeTag = null;
+        experienceCards.forEach(card => {
+          (card as HTMLElement).style.display = 'block';
+        });
+        
+        // Resetear todos los botones
+        tagButtons.forEach(btn => {
+          const categoryColor = btn.getAttribute('data-category-color');
+          if (categoryColor) {
+            (btn as HTMLElement).style.backgroundColor = categoryColor;
+          }
+        });
+        
+        return;
+      }
+      
+      // Establecer el nuevo tag activo
+      activeTag = tagId;
+      
+      // Resetear todos los botones
+      tagButtons.forEach(btn => {
+        const categoryColor = btn.getAttribute('data-category-color');
+        if (categoryColor) {
+          (btn as HTMLElement).style.backgroundColor = categoryColor;
+        }
+      });
+      
+      // Activar los botones del tag seleccionado
+      tagButtons.forEach(btn => {
+        if (btn.getAttribute('data-tag') === tagId) {
+          const hoverColor = btn.getAttribute('data-hover-color');
+          if (hoverColor) {
+            (btn as HTMLElement).style.backgroundColor = hoverColor;
+          }
+        }
+      });
+      
+      // Filtrar las cards
+      experienceCards.forEach(card => {
+        const cardTags = JSON.parse(card.getAttribute('data-tags') || '[]');
+        
+        if (cardTags.includes(tagId)) {
+          (card as HTMLElement).style.display = 'block';
+        } else {
+          (card as HTMLElement).style.display = 'none';
+        }
+      });
+    }
+    
+    // Evento para los botones de tag en cada card
+    tagButtons.forEach(button => {
+      // Añadir efecto hover
+      button.addEventListener('mouseenter', () => {
+        if (activeTag !== button.getAttribute('data-tag')) {
+          const hoverColor = button.getAttribute('data-hover-color');
+          if (hoverColor) {
+            (button as HTMLElement).style.backgroundColor = hoverColor;
+          }
+        }
+      });
+      
+      button.addEventListener('mouseleave', () => {
+        if (activeTag !== button.getAttribute('data-tag')) {
+          const categoryColor = button.getAttribute('data-category-color');
+          if (categoryColor) {
+            (button as HTMLElement).style.backgroundColor = categoryColor;
+          }
+        }
+      });
+      
+      button.addEventListener('click', (e) => {
+        // Prevenir que el clic se propague
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Obtener el tag seleccionado
+        const selectedTag = button.getAttribute('data-tag');
+        
+        // Filtrar experiencias
+        filterExperiences(selectedTag);
+      });
+    });
+  });
+</script>

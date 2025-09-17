@@ -1,0 +1,42 @@
+# La Vibria
+
+== Membres del Grup
+- **Pol Gonzalez Miranda**
+- **Hugo Romero Domenech**
+- **Fernando Viedma Maza**
+
+== Fonts Externes
+A continuació es detallen les fonts externes i eines utilitzades durant el desenvolupament del projecte:
+
+- **GitLab Issues**: https://gitlab.com/gonzalez.miranda.pol/lavibria/-/boards[Enllaç al tauler de GitLab]
+- **Figma (Disseny de la interfície)**: https://www.figma.com/design/xcbDKD8c4Kc3IrBi37fRuX/Pagina-web-Vibria.org?node-id=0-1&p=f&t=XqA9W7XWVxEAq12c-0[Enllaç a Figma]
+- **Front Office - Astro (Client)**: `lavibria.pgonzalez.info`
+- **Back Office - WordPress (Administració)**: `wp.voltic.dev`
+
+== Proves i Desplegament
+Aquesta secció descriu les màquines i dades necessàries per al desplegament del projecte.
+
+=== Màquina de Producció
+- **Nom**: Hugo Romero Domenech
+- **Correu electrònic**: hromero@alumnat.copernic.cat
+- **Descripció**: Màquina utilitzada per al desplegament en entorn de Producció.
+- **IP**: `13.219.210.98`
+- **DOMINI**: `lavibria.pgonzalez.info`
+
+=== Màquina de Desenvolupament
+- **Nom**: Fernando Viedma Maza
+- **Correu electrònic**: fviedma@alumnat.copernic.cat
+- **Descripció**: Màquina utilitzada per al desplegament en entorn de Desenvolupament.
+
+=== Màquina de Desenvolupament Reforçament
+- **Nom**: Pol Gonzalez Miranda
+- **Correu electrònic**: gonzalez.miranda.pol@alumnat.copernic.cat
+- **Descripció**: Màquina utilitzada per al desplegament en entorn de Desenvolupament de Reforçament.
+
+== Accés al WORDPRESS
+- **URL**: https://wp-lavibria.pgonzalez.info/wp-admin/
+- **Usuari**: daw2t
+- **Contrasenya**: daw2t
+
+=== Documentació Addicional
+- **Memòria del projecte**: link:docs/memoria.adoc[Enllaç a la memòria del projecte]

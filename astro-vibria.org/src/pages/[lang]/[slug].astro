@@ -1,0 +1,424 @@
+---
+export const prerender = false;
+import Layout from "../../layouts/Layout.astro";
+import { getCategoryBySlug, getCategorySlugsByIds } from "../../lib/navbar";
+import {
+  getPostContent,
+  getPostsGroupedBySubcategories,
+  getPostsByCategory,
+} from "../../lib/wp";
+import { getVolunteerOpportunities } from "../../lib/volunteer";
+import { getExperienciesAndTags } from "../../lib/experiencies";
+import { getLastOffers, getFormacionsInternacionals } from "../../lib/erasmus";
+import Header from "../../components/HeaderComponent.astro";
+import Footer from "../../components/FooterComponent.astro";
+import LastOffertsComponent from "../../components/LastOffertsComponent.astro";
+import VolunteerListComponent from "../../components/VolunteerListComponent.astro";
+import ExperiencesCardComponent from "../../components/ExperiencesCardComponent.astro";
+import HorizontalMenuComponent from "../../components/HorizontalMenuComponent.astro";
+import { categorySettings, getCategoryColor } from "../../lib/config";
+import "../../styles/global.css";
+import { getPractiquesAndTags } from "../../lib/practiques";
+import { getExperienciesInternacionals } from "../../lib/experienciesInternacionals";
+
+const { lang = "ca" } = Astro.params;
+const { slug } = Astro.params || {};
+const safeSlug = slug || "default-slug";
+
+const isOfertes = safeSlug === "ofertes" || safeSlug === `ofertes-${lang}`;
+const isExperiencies =
+  safeSlug === "experiencies" ||
+  safeSlug === `experiencies-voluntariat-${lang}`;
+const isErasmusExperiencies =
+  safeSlug === "experiencies-erasmus" ||
+  safeSlug === `experiencies-erasmus-${lang}`;
+const isFormacionsInternacionals =
+  safeSlug === "formacions-internacionals" ||
+  safeSlug === `formacions-internacionals-${lang}`;
+const isIntercambisJuvenils =
+  safeSlug === "intercanvis-juvenils" ||
+  safeSlug === `intercanvis-juvenils-${lang}`;
+const isPractiquesInternacionals =
+  safeSlug === "practiques-internacionals" ||
+  safeSlug === `practiques-internacionals-${lang}`;
+// Añadir verificación para experiencias internacionales
+const isExperienciesInternacionals =
+  safeSlug === "experiencies-internacionals" ||
+  safeSlug === `experiencies-internacionals-${lang}`;
+
+let initialCategoryName = "";
+let initialCategoryId = 0;
+let initialSubcategories = [];
+let navigationItems = [];
+let directPosts = [];
+let opportunities = [];
+let formacionsInternacionals = [];
+let experiences = [];
+let post = null;
+let currentSlug = safeSlug;
+let subcategoryPosts = [];
+
+// Obtener el color de la categoría basado en el slug
+let categoryColor = getCategoryColor(safeSlug);
+
+const lastOfferts = await getLastOffers(lang);
+
+if (isOfertes) {
+  opportunities = await getVolunteerOpportunities(lang);
+  categoryColor = getCategoryColor(`ofertes-${lang}`);
+  initialCategoryName = "Voluntariat Europeu";
+} else if (isFormacionsInternacionals) {
+  formacionsInternacionals = await getFormacionsInternacionals(lang);
+  categoryColor = getCategoryColor(`formacions-internacionals-${lang}`);
+  initialCategoryName = "Erasmus+";
+} else if (isExperiencies) {
+  const { experiences: experiencesData } = await getExperienciesAndTags(lang);
+  experiences = experiencesData;
+  categoryColor = getCategoryColor(`experiencies-voluntariat-${lang}`);
+  initialCategoryName = "Voluntariat Europeu";
+} else if (isErasmusExperiencies) {
+  const { experiences: experiencesData } = await getExperienciesAndTags(lang);
+  experiences = experiencesData;
+  categoryColor = getCategoryColor(`experiencies-erasmus-${lang}`);
+  initialCategoryName = "Erasmus+";
+} else if (isPractiquesInternacionals) {
+  const { experiences: experiencesData } = await getPractiquesAndTags(lang);
+  experiences = experiencesData;
+  categoryColor = getCategoryColor(`practiques-internacionals-${lang}`);
+  initialCategoryName = "Pràctiques Internacionals";
+} else if (isExperienciesInternacionals) {
+  // Nueva condición para experiencias internacionales
+  const experiencesData = await getExperienciesInternacionals(lang);
+  experiences = experiencesData;
+  categoryColor = getCategoryColor(`experiencies-internacionals-${lang}`);
+  initialCategoryName = "Experiències Internacionals";
+} else {
+  const categoriesIds = await getCategoryBySlug(safeSlug);
+  if (!categoriesIds || categoriesIds.length === 0) {
+    return Astro.redirect(`/${lang}/404`);
+  }
+
+  const categoriesSlugs = await getCategorySlugsByIds(categoriesIds);
+
+  initialCategoryName = categoriesSlugs[0]?.name || "Categoría";
+  initialCategoryId = categoriesSlugs[0]?.id || 0;
+
+  // Usar el slug de la categoría para obtener el color
+  categoryColor = getCategoryColor(categoriesSlugs[0]?.slug || "");
+
+  const allCategoryPosts = await getPostsByCategory(initialCategoryId, lang);
+  directPosts = allCategoryPosts.map((post) => ({
+    id: post.id,
+    title: post.title,
+    slug: post.slug,
+  }));
+
+  initialSubcategories =
+    await getPostsGroupedBySubcategories(initialCategoryId);
+  initialSubcategories = initialSubcategories.filter(
+    (sub) => sub.name !== "Sense subcategoria",
+  );
+
+  navigationItems = [
+    ...directPosts.map((post) => ({
+      id: post.id,
+      name: post.title,
+      slug: post.slug,
+      type: "post",
+    })),
+    ...initialSubcategories.map((sub) => ({
+      id: sub.id,
+      name: sub.name,
+      slug: sub.slug,
+      type: "subcategory",
+    })),
+  ];
+
+  post = await getPostContent(safeSlug, lang);
+
+  if (!post) {
+    const matchingSubcategory = initialSubcategories.find(
+      (sub) => sub.slug === safeSlug,
+    );
+    if (matchingSubcategory) {
+      currentSlug = matchingSubcategory.slug;
+      subcategoryPosts = matchingSubcategory.posts;
+    }
+  }
+
+  if (!post && initialSubcategories.length === 0 && directPosts.length === 0) {
+    return Astro.redirect(`/${lang}/404`);
+  }
+}
+
+//Eliminar sidebar hardcoded
+// Sidebar navigation items for specific pages
+const sidebarNavItems = [
+  { id: 1, name: "Intercanvis Juvenils", slug: `intercanvis-juvenils-${lang}` },
+  {
+    id: 2,
+    name: "Formacions Internacionals",
+    slug: `formacions-internacionals-${lang}`,
+  },
+  { id: 3, name: "Experiències", slug: `experiencies-erasmus-${lang}` },
+];
+
+// Actualizar navigationItems para páginas especiales
+if (isIntercambisJuvenils || isFormacionsInternacionals || isErasmusExperiencies || isPractiquesInternacionals) {
+  navigationItems = sidebarNavItems;
+}
+---
+
+<Layout lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {
+        isOfertes
+          ? "Ofertes de voluntariat"
+          : isExperiencies
+            ? "Experiències de voluntariat"
+            : isErasmusExperiencies
+              ? "Experiències Erasmus"
+              : isFormacionsInternacionals
+                ? "Formacions Internacionals"
+                : post?.title || initialCategoryName
+      }
+    </title>
+    <style>
+      body {
+        font-family: Poppins, sans-serif;
+        line-height: 1.6;
+        padding-top: 3.5rem;
+        background-color: white;
+      }
+
+      .horizontal-scroll-container {
+        position: relative;
+        width: 100%;
+        overflow-x: auto;
+        background-color: white;
+        border-bottom: 1px solid #e5e5e5;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .horizontal-scroll-container::-webkit-scrollbar {
+        display: none;
+      }
+
+      .horizontal-scroll-nav {
+        display: flex;
+        white-space: nowrap;
+        min-width: min-content;
+        gap: 8px;
+        padding-bottom: 4px;
+      }
+
+      .nav-item {
+        display: inline-flex;
+        padding: 1rem 0.75rem;
+        color: #666;
+        text-decoration: none;
+        font-size: 1rem;
+        position: relative;
+        transition: color 0.3s;
+        font-weight: normal;
+        min-height: 44px;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .nav-item.active {
+        color: #000;
+        font-weight: 600;
+      }
+
+      .nav-item.active::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background-color: var(--activeColor);
+      }
+
+      @media (max-width: 640px) {
+        .horizontal-scroll-nav {
+          gap: 4px;
+        }
+        .nav-item {
+          padding: 0.75rem 0.5rem;
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+    <style>
+      @media (min-width: 768px) {
+        main {
+          margin: 0 auto;
+          max-width: 800px !important;
+        }
+
+        .layout-with-sidebar {
+          display: flex;
+          justify-content: center;
+        }
+
+        .sidebar-content {
+          max-width: 800px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <Header {lang} />
+
+    <div
+      style={`background-color: ${categoryColor}; color: white;`}
+      class="py-4 mt-4"
+    >
+      <div class="text-center">
+        <h1 class="text-xl font-bold">
+          {initialCategoryName}
+        </h1>
+      </div>
+    </div>
+
+    {navigationItems.length > 0 && (
+      <HorizontalMenuComponent
+        navigationItems={navigationItems}
+        currentSlug={currentSlug}
+        lang={lang}
+        activeColor={categoryColor}
+      />
+    )}
+
+    <main
+      class={`container mx-auto px-4 pb-8 pt-8 ${isExperiencies ? "max-w-6xl" : "max-w-4xl"}`}
+      style="min-height: 400px;"
+    >
+      {isOfertes ? (
+        <VolunteerListComponent opportunities={opportunities} lang={lang} currentSlug={safeSlug} />
+      ) : isExperiencies ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {experiences.map((experience) => (
+            <ExperiencesCardComponent
+              experience={experience}
+              lang={lang}
+            />
+          ))}
+        </div>
+      ) : isFormacionsInternacionals ? (
+        <VolunteerListComponent
+          opportunities={formacionsInternacionals}
+          lang={lang}
+          currentSlug={`formacions-internacionals-${lang}`}
+        />
+      ) : isErasmusExperiencies ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {lastOfferts.map((offer) => (
+            <ExperiencesCardComponent
+              experience={offer}
+              lang={lang}
+              currentSlug={`experiencies-erasmus-${lang}`}
+            />
+          ))}
+        </div>
+      ) : isIntercambisJuvenils ? (
+        <>
+          <h2
+            class="text-2xl font-bold mb-4 text-center"
+            style={`color: ${categoryColor};`}
+          >
+            Últimes ofertes
+          </h2>
+          <LastOffertsComponent lang={lang} currentSlug={safeSlug} />
+          <article class="prose prose-base max-w-none">
+            {post?.featuredImage && (
+              <img
+                src={post.featuredImage || "/placeholder.svg"}
+                alt={post.title}
+                class="w-full h-auto rounded-lg mb-6"
+              />
+            )}
+
+            <h1
+              class="text-2xl font-bold mb-4 text-center"
+              style={`color: ${categoryColor};`}
+            >
+              {post?.title}
+            </h1>
+
+            <div
+              set:html={post?.content}
+              class="prose max-w-none text-gray-700 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:my-2"
+              style="columns: 2; column-gap: 1.5rem;"
+            />
+          </article>
+        </>
+      ) : post ? (
+        <article class="prose prose-base max-w-none">
+          {post?.featuredImage && (
+            <img
+              src={post.featuredImage || "/placeholder.svg"}
+              alt={post.title}
+              class="w-full h-auto rounded-lg mb-6"
+            />
+          )}
+
+          <h1
+            class="text-2xl font-bold mb-4 text-center"
+            style={`color: ${categoryColor};`}
+          >
+            {post?.title}
+          </h1>
+
+          <div
+            set:html={post?.content}
+            class="prose max-w-none text-gray-700 [&_ul]:list-disc [&_ul]:pl-6 [&_li]:my-2"
+          />
+        </article>
+      ) : subcategoryPosts.length > 0 ? (
+        <div class="grid gap-6">
+          {subcategoryPosts.map((post) => (
+            <a
+              href={`/${lang}/${post.slug}`}
+              class="block p-4 border rounded-lg hover:bg-gray-50 transition"
+            >
+              <h2
+                class="text-xl font-semibold text-center"
+                style={`color: ${categoryColor};`}
+              >
+                {post.title}
+              </h2>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div class="grid gap-6">
+          {directPosts.map((post) => (
+            <a
+              href={`/${lang}/${post.slug}`}
+              class="block p-4 border rounded-lg hover:bg-gray-50 transition"
+            >
+              <h2
+                class="text-xl font-semibold text-center"
+                style={`color: ${categoryColor};`}
+              >
+                {post.title}
+              </h2>
+            </a>
+          ))}
+        </div>
+      )}
+    </main>
+
+    <Footer />
+  </body>
+</Layout>

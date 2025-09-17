@@ -1,0 +1,87 @@
+# Memòria del Projecte
+Autor: *La Vibria*
+Data: x
+:toc: left
+:sectnums:
+:imagesdir: images
+
+== INTRODUCCIÓ
+
+=== Membres de l’equip de treball
+- **Pol Gonzalez Miranda**
+- **Hugo Romero Domenech**
+- **Fernando Viedma Maza**
+
+=== Descripció dels membres de l’equip de treball
+L’equip de treball està format per estudiants amb en desenvolupament de software, disseny d’interfícies d’usuari i gestió de projectes. Cada membre aporta els coneixements específics en tecnologies com Astro, WordPress, utilitzant-ho com Back Office (Headless), garantint un enfocament multidisciplinari per assolir els objectius del projecte.
+
+=== Objectiu de l’aplicació
+Aquest projecte té com a objectiu el desenvolupament d'una pàgina web, amb la posibilitat de poder-hi modificar, actualitzar i personalitzar sense cap complexitat les seves pàgines. Seguint la plantilla predefinida amb Astro.
+
+=== Públic objectiu (Target)
+La web està dirigida a usuaris que volen poder fer un Erasmus, un voluntariat o un estay per Europa.
+
+=== Aplicació per al personal (Gestió interna)
+Aquesta aplicació està orientada a mostrar la informació de la web i la gestió de les ofertes.
+
+
+<<<
+
+== GUIA D'ESTILS i SKETCHING D'INTERFÍCIES 
+
+En el següent enllaç es pot accedir a la guia d'estils i les interfícies de l'aplicació de "La Vibria":
+
+https://www.figma.com/design/xcbDKD8c4Kc3IrBi37fRuX/Pagina-web-Vibria.org?node-id=0-1&p=f&t=XqA9W7XWVxEAq12c-0[Figma] 
+
+== Manual d'Instal·lació de la Plataforma de La Vibria
+
+Aquest manual estableix els passos necessaris per a la configuració i desplegament de la plataforma de  La Vibria en entorns de desenvolupament i producció. A continuació, es detallen les guies específiques per a cada aspecte de la instal·lació:
+
+=== Guies Relacionades
+Per a una configuració completa, consulta les següents guies:
+
+- link:[x]
+- link:[x]
+- link:[x]
+- link:[x]
+- link:[x]
+
+=== Accés a la Plataforma
+
+Un cop configurat el sistema, pots accedir a la plataforma mitjançant les següents URLs:
+
+- **Front Office (Client)**: `x`
+- **Back Office (Administració)**: `x`
+
+Assegura't que els dominis estiguin correctament configurats i que els certificats SSL estiguin instal·lats per a una connexió segura.
+
+=== Requisits Previs
+Abans de començar la instal·lació, assegura't de tenir:
+
+1. Accés als servidors de producció o desenvolupament.
+2. Les credencials d'accés a AWS (si s'utilitza).
+3. Els permisos necessaris per a la configuració del servidor.
+4. Una connexió a Internet estable per a la descàrrega de dependències.
+
+=== Passos Generals
+1. Configura el servidor segons la guia de configuració del servidor.
+2. Desplega el codi font de la plataforma.
+3. Configura el servidor web segons la guia de configuració del servidor web.
+4. Executa els tests per verificar que tot funcioni correctament.
+5. Accedeix a la plataforma mitjançant les URLs proporcionades.
+
+<<<
+
+== LÍNIES FUTURES
+
+Aquesta secció descriu les millores i funcionalitats que es podrien implementar en futures iteracions del projecte. Aquestes línies futures estan enfocades a millorar l'experiència d'usuari, l'eficiència del codi i la cobertura de funcionalitats.
+
+<<<
+
+== CONCLUSIONS
+=== Valoració Personal (Pol)
+
+=== Valoració Personal (Fernando)
+
+=== Valoració Personal (Hugo)
+

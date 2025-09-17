@@ -1,0 +1,40 @@
+---
+import VolunteerCard from "./VolunteerCardsComponent.astro";
+import { getFormacionsInternacionals } from "../lib/erasmus";
+import { getCategoryColor } from "../lib/config.js";
+
+const { lang = "ca", currentSlug, categoryColor } = Astro.props;
+
+// Obtener las formaciones internacionales
+const formacions = await getFormacionsInternacionals(lang);
+
+// Seleccionar solo las dos últimas ofertas
+const lastTwoFormacions = formacions.slice(0, 2);
+
+// Usar el color que se pasa como prop, o calcularlo como fallback
+const finalColor = categoryColor || getCategoryColor(currentSlug || `formacions-internacionals-${lang}`);
+
+// Asegurar que siempre se redirija a formacions-internacionals
+const targetSlug = `formacions-internacionals-${lang}`;
+---
+
+<div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 font-poppins">
+    {lastTwoFormacions.map((formacio) => (
+      <VolunteerCard 
+        opportunity={{
+          acf: formacio.acf,
+          slug: formacio.slug,
+          date: formacio.date,
+          link: formacio.link,
+          title: formacio.title,
+          content: formacio.content,
+          excerpt: formacio.excerpt,
+        }}
+        lang={lang}
+        currentSlug={targetSlug}
+        categoryColor={finalColor}
+      />
+    ))}
+  </div>
+</div>

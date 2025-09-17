@@ -1,0 +1,71 @@
+---
+import { getWhatsAppContent } from "../lib/wp";
+import { getCurrentLanguage } from "../lib/lang";
+import { Picture } from "astro:assets";
+
+// Obtener idioma actual
+const path = Astro.url.pathname;
+const language = getCurrentLanguage(path);
+
+// Obtener datos del banner de WhatsApp
+const whatsappData = await getWhatsAppContent(language);
+
+// Extraer imágenes del contenido renderizado
+const extractImageAndRemove = (content) => {
+  if (!content) return { img: null, cleanContent: content };
+  
+  const imgRegex = /<img.*?src=["'](.*?)["'].*?>/i;
+  const match = content.match(imgRegex);
+  
+  return {
+    img: match ? match[1] : null,
+    cleanContent: content.replace(imgRegex, "") // Elimina la imagen del contenido
+  };
+};
+
+// Procesar las entradas
+const { img, cleanContent } = extractImageAndRemove(whatsappData.content);
+---
+<div class="whatsapp-container h-full w-full flex items-center justify-center py-10 px-5 bg-[#67D19F] font-poppins">
+  <div class="flex flex-col items-center justify-center w-full max-w-[400px]">
+    <!-- Texto -->
+    <div class="w-full flex flex-col items-center mb-8">
+      <div class="border-2 border-white p-5 text-center text-white w-full">
+        <div set:html={cleanContent} />
+      </div>
+    </div>
+
+    <!-- Imagen (Logo) -->
+    <div class="transition-transform hover:scale-110 flex justify-center">
+      {img && (
+        <a href="https://whatsapp.com/channel/0029VaEnglX0lwgjU0MO9e2L" target="_blank" class="whatsapp-icon">
+          <Picture src={img} formats={['avif', 'webp']} alt="Imagen WhatsApp" width="62" height="62" />
+        </a>
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Centrar contenido vertical y horizontalmente */
+  .whatsapp-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
+  }
+  
+  /* Animación suave para el hover */
+  .whatsapp-icon {
+    transition: transform 0.3s ease;
+  }
+  
+  .whatsapp-icon:hover {
+    transform: scale(1.1);
+  }
+  
+  /* Asegurar que el texto esté centrado */
+  .border-2 p {
+    margin: 0;
+  }
+</style>

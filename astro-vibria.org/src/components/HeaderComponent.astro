@@ -1,0 +1,451 @@
+---
+import { getHeaderMenu } from "../lib/header";
+import { getCurrentLanguage } from "../lib/lang";
+import { SUPPORTED_LANGS, LANGUAGE_NAMES } from "../lib/config";
+
+const path = Astro.url.pathname;
+const currentLang = getCurrentLanguage(path);
+const { lang = currentLang } = Astro.props;
+
+let menuItems = [];
+let error = null;
+
+try {
+  menuItems = await getHeaderMenu(lang);
+} catch (err) {
+  error = "Error al cargar el menú";
+}
+
+const languages = SUPPORTED_LANGS.map((lng) => {
+  // Reemplaza el idioma actual en el prefijo y el sufijo del slug
+  const updatedPath = path
+    .replace(/^\/(ca|es|en)\//, `/${lng}/`) // Actualiza el prefijo del idioma
+    .replace(/-(ca|es|en)(?=\/|$)/, `-${lng}`); // Actualiza el sufijo del idioma
+
+  return {
+    code: lng,
+    name: LANGUAGE_NAMES[lng],
+    flag: `/images/lang/${lng}.png`,
+    href: updatedPath, // URL corregida con el nuevo idioma
+  };
+});
+
+const socialLinks = [
+  {
+    name: "instagram",
+    url: "https://www.instagram.com/vibria.intercultural/",
+    icon: "instagram",
+  },
+  { name: "tiktok", url: "https://www.tiktok.com/@lavibria", icon: "tiktok" },
+  {
+    name: "spotify",
+    url: "https://radiovibria.com/tots-els-podcasts/",
+    icon: "spotify",
+  },
+  {
+    name: "youtube",
+    url: "https://www.youtube.com/@LaVibria",
+    icon: "youtube",
+  },
+  {
+    name: "facebook",
+    url: "https://www.facebook.com/vibria.intercultural/",
+    icon: "facebook",
+  },
+];
+
+const translations = {
+  ca: {
+    contact: "Contacte",
+    assessories: "Assessories",
+    tienda: "Botiga",
+    volunteer: "Sigues voluntari/a local",
+  },
+  es: {
+    contact: "Contacto",
+    assessories: "Accesorios",
+    tienda: "Tienda",
+    volunteer: "Hazte voluntario/a local",
+  },
+  en: {
+    contact: "Contact",
+    assessories: "Advisories",
+    tienda: "Shop",
+    volunteer: "Become a local volunteer",
+  },
+};
+---
+
+<header
+  class="bg-[var(--color-primary)] fixed top-0 left-0 right-0 w-full z-50 shadow-md font-poppins"
+>
+  <div class="flex items-center justify-between px-8">
+    <button
+      id="mobile-menu-button"
+      class="text-white focus:outline-none md:hidden"
+      aria-label="Obrir menú"
+    >
+      <svg
+        id="menu-icon"
+        class="h-6 w-6 block"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M4 6h16M4 12h16M4 18h16"
+        ></path>
+      </svg>
+      <svg
+        id="close-icon"
+        class="h-6 w-6 hidden"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        />
+      </svg>
+    </button>
+
+    <div class="flex justify-center md:justify-start items-center p-4">
+      <a href={`/${lang}/`} class="flex items-center space-x-2">
+        <img
+          src="/images/logo.png"
+          alt="Logo"
+          class="w-12 h-12 md:w-12 md:h-12 rounded-full p-1"
+        />
+        <span class="hidden md:inline text-lg font-semibold text-white">
+          La Víbria Intercultural
+        </span>
+      </a>
+    </div>
+
+    <div class="relative flex items-center gap-10">
+      <div class="hidden md:flex items-center gap-10 ml-2">
+        <a
+          href={`/${lang}/assessories-${lang}`}
+          class="text-white font-bold border border-white px-3 py-1 rounded-full"
+        >
+          {translations[lang].assessories}
+        </a>
+        <a
+          href={`/${lang}/contacte-${lang}`}
+          class="text-white font-medium hover:underline"
+        >
+          {translations[lang].contact}
+        </a>
+        <a
+          href={`/${lang}/tenda-${lang}`}
+          class="text-white font-medium hover:underline"
+        >
+          {translations[lang].tienda}
+        </a>
+      </div>
+
+      <button
+        id="lang-toggle"
+        class="focus:outline-none focus:ring-2 focus:ring-gray-500 p-1 transition-transform duration-300 hover:scale-110"
+        aria-label="Canviar idioma"
+      >
+        <img
+          id="current-flag"
+          src={`/images/lang/${lang}.png`}
+          alt="Idioma"
+          class="h-5 w-6 transition-transform duration-300 hover:scale-110"
+        />
+      </button>
+
+      <div
+        id="language-dropdown"
+        class="absolute right-0 mt-41 w-24 bg-white rounded-md shadow-lg z-50 opacity-0 invisible transform -translate-y-2 transition-all duration-300"
+      >
+        {
+          languages.map((language) => (
+            <a
+              href={language.href}  
+              class="lang-option block w-full text-left px-4 py-2 hover:bg-gray-100"
+            >
+              <div class="flex items-center">
+                <img
+                  src={language.flag}
+                  alt={language.code}
+                  class="w-5 h-5 mr-2"
+                />
+                <span class="uppercase text-sm">{language.name}</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <nav class="hidden md:flex gap-6 items-center bg-white px-14 py-4">
+    {
+      menuItems.map((item) => (
+        <div class="relative desktop-menu-item">
+          <button
+            class="font-medium desktop-menu-button text-[#058279] hover:text-[#5DC695] flex items-center gap-1"
+            data-id={item.name}
+          >
+            {item.name}
+            {item.submenu.length > 0 && (
+              <svg
+                class="w-3 h-3 transition-transform duration-200"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M6 9l6 6 6-6"
+                />
+              </svg>
+            )}
+          </button>
+
+          {item.submenu.length > 0 && (
+            <div class="absolute left-0 top-full mt-4 bg-[#5DC695] text-white shadow-md opacity-0 invisible transition-all duration-200 z-50 desktop-submenu">
+              {item.submenu.map((sub) => (
+                //centrar el texto
+                <a href={sub.link} class="block px-4 py-2 text-center border-b border-white">
+                  {sub.title}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      ))
+    }
+  </nav>
+
+  <div
+    id="mobile-menu"
+    class="fixed top-18 left-0 bottom-0 right-0 w-full max-w-full bg-white z-40 transform -translate-x-full transition-transform duration-300 ease-in-out"
+  >
+    <div class="bg-yellow-400 w-full py-2">
+      <div
+        class="container mx-auto flex justify-center items-center gap-6 px-4"
+      >
+        <a
+          href={`/${lang}/contacte-${lang}`}
+          class="text-white font-medium hover:underline"
+        >
+          {translations[lang].contact}
+        </a>
+        <a
+          href={`/${lang}/assessories-${lang}`}
+          class="text-white font-bold border border-white px-3 py-1 rounded-full"
+        >
+          {translations[lang].assessories}
+        </a>
+        <a
+          href={`/${lang}/tenda-${lang}`}
+          class="text-white font-medium hover:underline"
+        >
+          {translations[lang].tienda}
+        </a>
+      </div>
+    </div>
+
+    <div class="overflow-y-auto h-[calc(100vh-7rem-4.5rem)] pb-0">
+      {
+        menuItems.map((item, sectionIndex) => (
+          <div class="border-b border-gray-200">
+          <div class="flex justify-between items-center px-4 py-6 bg-white text-teal-800 transition-colors duration-200">
+            <h2 class="text-lg font-[700]">{item.name}</h2>
+              {item.submenu.length > 0 && (
+                <button class="section-toggle" data-section={sectionIndex}>
+                  <svg
+                    class="h-5 w-5 transform transition-transform duration-200"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 5l7 7-7 7"
+                    />
+                  </svg>
+                </button>
+              )}
+            </div>
+            {item.submenu.length > 0 && (
+              <div class="px-4 bg-[var(--color-secondary)] text-white overflow-hidden transition-all duration-300 max-h-0">
+                {item.submenu.map((submenuItem) => (
+                  <a
+                    href={submenuItem.link}
+                    class="block w-full text-left font-[700] px-4 py-4 opacity-0 transition-opacity duration-200 border-b border-white"
+                  >
+                    {submenuItem.title}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        ))
+      }
+    </div>
+    <div class="absolute bottom-0 left-0 w-full z-50 bg-white">
+      <div class="bg-yellow-400 w-full py-3 text-center">
+        <a
+          href={`/${lang}/volunteer`}
+          class="text-white font-medium hover:underline"
+        >
+          {translations[lang].volunteer}
+        </a>
+      </div>
+      <div class="w-full py-3 bg-[var(--color-primary)]">
+        <div class="container mx-auto flex justify-center items-center gap-4 ">
+          {
+            socialLinks.map((social) => (
+              <a
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-8 h-8 flex items-center justify-center text-white rounded-md transition-colors"
+                aria-label={`Visit our ${social.name}`}
+              >
+                <img
+                  src={`/images/rrss/${social.icon}.png`}
+                  alt={social.name}
+                  class="w-8 h-8"
+                  onerror="this.style.display='none'"
+                />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script is:inline>
+  document.addEventListener("DOMContentLoaded", () => {
+    const mobileMenuButton = document.querySelector("#mobile-menu-button");
+    const mobileMenu = document.querySelector("#mobile-menu");
+    const sectionHeaders = document.querySelectorAll(
+      ".border-b > div:first-child",
+    );
+    const langToggle = document.querySelector("#lang-toggle");
+    const languageDropdown = document.querySelector("#language-dropdown");
+    const menuIcon = document.querySelector("#menu-icon");
+    const closeIcon = document.querySelector("#close-icon");
+
+    // Mobile menu toggle
+    mobileMenuButton.addEventListener("click", () => {
+      mobileMenu.classList.toggle("translate-x-0");
+      mobileMenu.classList.toggle("-translate-x-full");
+      // Toggle icons
+      menuIcon.classList.toggle("hidden");
+      closeIcon.classList.toggle("hidden");
+    });
+
+    // Submenu toggle en móvil
+    sectionHeaders.forEach((header) => {
+      header.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const section = header.closest(".border-b");
+        const submenu = section.querySelector("div[class*='max-h-']");
+        const links = submenu.querySelectorAll("a");
+        const icon = header.querySelector("svg");
+
+        submenu.classList.toggle("max-h-0");
+        submenu.classList.toggle("max-h-[500px]");
+
+        icon.classList.toggle("rotate-180");
+
+        links.forEach((link) => {
+          link.classList.toggle("opacity-0");
+          link.classList.toggle("opacity-100");
+        });
+      });
+    });
+
+    // Language selector
+    langToggle.addEventListener("click", () => {
+      languageDropdown.classList.toggle("opacity-100");
+      languageDropdown.classList.toggle("visible");
+      languageDropdown.classList.toggle("translate-y-0");
+      languageDropdown.classList.toggle("-translate-y-2");
+    });
+
+    // Close language dropdown on click outside
+    document.addEventListener("click", (e) => {
+      if (
+        !langToggle.contains(e.target) &&
+        !languageDropdown.contains(e.target)
+      ) {
+        languageDropdown.classList.remove(
+          "opacity-100",
+          "visible",
+          "translate-y-0",
+        );
+        languageDropdown.classList.add("-translate-y-2");
+      }
+    });
+
+    languageDropdown.addEventListener("click", (e) => e.stopPropagation());
+
+    // Submenús en escritorio por clic
+    const desktopButtons = document.querySelectorAll(".desktop-menu-button");
+    const desktopSubmenus = document.querySelectorAll(".desktop-submenu");
+
+    desktopButtons.forEach((button) => {
+      button.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const parent = button.closest(".desktop-menu-item");
+        const submenu = parent.querySelector(".desktop-submenu");
+
+        // Cierra todos los demás submenús
+        desktopSubmenus.forEach((el) => {
+          if (el !== submenu) {
+            el.classList.add("opacity-0", "invisible");
+          }
+        });
+
+        // Alterna visibilidad del actual
+        submenu.classList.toggle("opacity-0");
+        submenu.classList.toggle("invisible");
+      });
+    });
+
+    // Cierra submenús de escritorio al hacer clic fuera
+    document.addEventListener("click", (e) => {
+      if (![...desktopButtons].some((btn) => btn.contains(e.target))) {
+        desktopSubmenus.forEach((submenu) => {
+          submenu.classList.add("opacity-0", "invisible");
+        });
+      }
+    });
+  });
+</script>
+
+<style is:global>
+  .rotate-180 {
+    transform: rotate(180deg);
+  }
+
+  .opacity-100 {
+    opacity: 1 !important;
+  }
+
+  .max-h-\[500px\] {
+    max-height: 500px;
+  }
+</style>

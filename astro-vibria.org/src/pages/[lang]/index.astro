@@ -1,0 +1,76 @@
+---
+import Header from "../../components/HeaderComponent.astro";
+import { getPageInfo, getHomepageSlug } from "../../lib/wp";
+import { getVolunteerOpportunities } from "../../lib/volunteer";
+// import { getWhatsAppContent } from "../../lib/wp";
+// import { getCurrentLanguage } from "../../lib/lang";
+import { SUPPORTED_LANGS, DEFAULT_LANG } from "../../lib/config";
+import ContactFormComponent from "../../components/ContactFormComponent.astro";
+import Footer from "../../components/FooterComponent.astro";
+import VolunteerListComponent from "../../components/VolunteerListComponent.astro";
+import WhatsAppBannerComponent from "../../components/WhatsAppBannerComponent.astro";
+import SlideShowComponent from "../../components/SlideShowComponent.astro";
+import ExperiencesCardComponent from "../../components/ExperiencesCardComponent.astro";
+import Layout from "../../layouts/Layout.astro";
+import "../../styles/global.css";
+
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  return SUPPORTED_LANGS.map((lang) => ({
+    params: { lang },
+    props: {
+      slug: getHomepageSlug(lang),
+    },
+  }));
+}
+
+const { lang } = Astro.params;
+const { slug } = Astro.props;
+
+// Validación de idioma
+const validLang = SUPPORTED_LANGS.includes(lang) ? lang : DEFAULT_LANG;
+
+const { title, content } = await getPageInfo(slug, validLang);
+const members = await getVolunteerOpportunities(validLang);
+---
+
+<Layout>
+  <Header lang={validLang} />
+
+  <!-- Slideshow integrado antes del contenido principal -->
+  <SlideShowComponent lang={validLang} />
+  
+  <!-- Container flex que cambia dirección según tamaño de pantalla -->
+  <div class="flex flex-col md:flex-row w-full overflow-hidden">
+    <!-- WhatsApp Banner (100% en móvil, 50% en desktop) -->
+    <div class="w-full md:w-1/2 bg-[#67D19F]">
+      <WhatsAppBannerComponent lang={validLang} />
+    </div>
+    
+    <!-- Contact Form (100% en móvil, 50% en desktop) -->
+    <div class="w-full md:w-1/2 bg-gray-100">
+      <ContactFormComponent lang={validLang} />
+    </div>
+  </div>
+  
+  <!-- <VolunteerListComponent opportunities={members} /> -->
+  <!-- <ExperiencesCardComponent lang={validLang} /> -->
+  <Footer />
+</Layout>
+
+<style>
+  /* Asegurar que ambos contenedores tengan la misma altura en desktop */
+  @media (min-width: 768px) {
+    .md\:w-1\/2 {
+      min-height: 450px; /* Ajustar según sea necesario */
+      display: flex;
+      align-items: stretch;
+    }
+    
+    .md\:w-1\/2 > :global(*) {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,67 @@
+- Actualitza la llista de paquets disponibles:
+sudo apt-get update
+
+- Actualitza els paquets instal·lats:
+sudo apt-get upgrade
+
+- Instal·la el servidor web Nginx:
+sudo apt-get install nginx
+
+- Instal·la node:
+sudo apt-get install -y nodejs
+
+- Instal·la git:
+sudo apt-get install git
+
+- Clonar el repositori:
+cd /var/www/html
+git clone (enllaç al teu repositori)
+
+- Instal·la dependencies del repositori:
+sudo apt install npm
+npm install
+npm run build
+
+- Instal·la PM2:
+sudo npm install -g pm2
+
+- Executa el proyecte:
+pm2 start npm --name "astro-app" -- run preview
+pm2 save
+
+- Per a que s'enchegui automaticament amb el sistema:
+pm2 startup
+(Copiem linia de codi que ens dona)
+(Important estar dins la carpeta del projecte de astro)
+
+- Configurar Nginx com a Reverse Proxy:
+sudo rm /etc/nginx/sites-enabled/default
+sudo nano /etc/nginx/sites-available/astro.conf
+
+- Afegim la següent configuració:
+[source]
+---
+server {
+    listen 80;
+    server_name (ip_publica) (domini_si_en_tens);
+
+    location / {
+        proxy_pass http://localhost:4321;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_cache_bypass $http_upgrade;
+    }
+}
+---
+
+- Enllaçem la configuració:
+sudo ln -s /etc/nginx/sites-available/astro.conf /etc/nginx/sites-enabled/astro.conf
+
+- Reiniciem nginx:
+sudo systemctl restart nginx
+
+- Donem permisos al proyecte:
+sudo chown -R www-data:www-data /var/www/html/(nom_del_projecte)
+

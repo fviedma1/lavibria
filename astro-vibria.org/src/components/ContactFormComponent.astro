@@ -1,0 +1,181 @@
+---
+import { getCurrentLanguage } from "../lib/lang";
+
+const path = Astro.url.pathname;
+const language = getCurrentLanguage(path);
+
+// Mensajes traducidos según el idioma
+const translations = {
+  ca: {
+    title: 'Contacta amb nosaltres',
+    namePlaceholder: 'Nom',
+    emailPlaceholder: 'Correu',
+    messagePlaceholder: 'Missatge',
+    buttonText: 'Enviar',
+    sending: 'Enviant...',
+    success: 'Missatge enviat! Gràcies per contactar amb nosaltres.',
+    error: 'Hi ha hagut un error en enviar el formulari. Si us plau, torna-ho a provar.',
+    fallbackText: 'Si tens problemes enviant el formulari, contacta directament a info@lavibria.org'
+  },
+  es: {
+    title: 'Contáctanos',
+    namePlaceholder: 'Nombre',
+    emailPlaceholder: 'Correo',
+    messagePlaceholder: 'Mensaje',
+    buttonText: 'Enviar',
+    sending: 'Enviando...',
+    success: 'Mensaje enviado! Gracias por contactar con nosotros.',
+    error: 'Ha habido un error al enviar el formulario. Por favor, inténtalo de nuevo.',
+    fallbackText: 'Si tienes problemas enviando el formulario, contacta directamente a info@lavibria.org'
+  },
+  en: {
+    title: 'Contact us',
+    namePlaceholder: 'Name',
+    emailPlaceholder: 'Email',
+    messagePlaceholder: 'Message',
+    buttonText: 'Send',
+    sending: 'Sending...',
+    success: 'Message sent! Thank you for contacting us.',
+    error: 'There was an error sending the form. Please try again.',
+    fallbackText: 'If you have trouble sending the form, contact us directly at info@lavibria.org'
+  }
+};
+
+// Obtener las traducciones según el idioma actual
+const currentTranslation = translations[language] || translations.ca;
+
+// Generar un identificador único para este formulario
+const formId = `form_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+---
+
+<!-- Eliminamos el import de la fuente ya que lo haremos a través de Tailwind -->
+
+<div class="w-full max-w-[500px] mx-auto p-4 font-poppins">
+  <h1 class="text-[#058279] text-center text-2xl mb-6 font-semibold font-poppins">
+    {currentTranslation.title}
+  </h1>
+  
+  <!-- Formulario con FormSubmit -->
+  <form 
+    id="contact-form" 
+    class="grid grid-cols-1 gap-4 font-poppins" 
+    action="https://formsubmit.co/copernicvibriafph@gmail.com" 
+    method="POST"
+  >
+    <!-- Configuración FormSubmit -->
+    <input type="hidden" name="_subject" value={`[La Vibria] Mensaje de ${language} - {{name}}`} />
+    <input type="hidden" name="_template" value="table" />
+    <input type="hidden" name="_captcha" value="false" />
+    <input type="hidden" name="_next" value="" id="current-url" />
+    <input type="hidden" name="form_id" value={formId} />
+    <input type="hidden" name="timestamp" id="timestamp" />
+    
+    <div>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        placeholder={currentTranslation.namePlaceholder}
+        required
+        class="w-full px-4 py-3 border border-[#67D19F] rounded-full text-base outline-none text-[#67D19F] placeholder-[#67D19F] placeholder-opacity-80 focus:shadow-[0_0_0_2px_rgba(103,209,159,0.2)] font-poppins"
+      />
+    </div>
+    
+    <div>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder={currentTranslation.emailPlaceholder}
+        required
+        class="w-full px-4 py-3 border border-[#67D19F] rounded-full text-base outline-none text-[#67D19F] placeholder-[#67D19F] placeholder-opacity-80 focus:shadow-[0_0_0_2px_rgba(103,209,159,0.2)] font-poppins"
+      />
+    </div>
+    
+    <div>
+      <textarea
+        id="message"
+        name="message"
+        placeholder={currentTranslation.messagePlaceholder}
+        required
+        rows="4"
+        class="w-full px-4 py-3 border border-[#67D19F] rounded-3xl resize-none text-base outline-none text-[#67D19F] placeholder-[#67D19F] placeholder-opacity-80 focus:shadow-[0_0_0_2px_rgba(103,209,159,0.2)] font-poppins"
+      ></textarea>
+    </div>
+    
+    <div class="text-center mt-4">
+      <button
+        type="submit"
+        id="submit-button"
+        class="bg-[var(--color-button-primary)] text-white rounded-full px-9 py-3 text-base font-bold uppercase cursor-pointer shadow-[0_4px_0_var(--color-button-shadow)] hover:-translate-y-[3px] hover:shadow-[0_6px_0_var(--color-button-shadow)] active:translate-y-[1px] active:shadow-[0_2px_0_var(--color-button-shadow)] transition-all font-poppins"
+      >
+        {currentTranslation.buttonText}
+      </button>
+    </div>
+  </form>
+  
+  <div id="response-message" class="mt-6 text-center hidden font-poppins"></div>
+  <div class="text-sm text-center mt-4 text-gray-500 font-poppins">
+    {currentTranslation.fallbackText}
+  </div>
+</div>
+
+<script define:vars={{ formId }}>
+  // Establecer la URL actual como página de redirección
+  document.addEventListener('DOMContentLoaded', function() {
+    const currentUrlInput = document.getElementById('current-url');
+    if (currentUrlInput) {
+      // Añadir parámetro para indicar éxito
+      currentUrlInput.value = window.location.href + (window.location.href.includes('?') ? '&' : '?') + 'submitted=true';
+    }
+    
+    // Establecer la marca de tiempo al enviar el formulario
+    const timestampInput = document.getElementById('timestamp');
+    if (timestampInput) {
+      const now = new Date();
+      timestampInput.value = now.toLocaleString();
+    }
+    
+    // Verificar si venimos de un envío exitoso
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('submitted')) {
+      // Mostrar mensaje de éxito
+      const responseMessage = document.getElementById('response-message');
+      if (responseMessage) {
+        responseMessage.textContent = document.documentElement.lang === 'ca' 
+          ? 'Missatge enviat! Gràcies per contactar amb nosaltres.'
+          : document.documentElement.lang === 'es'
+            ? 'Mensaje enviado! Gracias por contactar con nosotros.'
+            : 'Message sent! Thank you for contacting us.';
+        responseMessage.className = 'mt-6 text-center text-[#058279] font-medium font-[Poppins]';
+        responseMessage.classList.remove('hidden');
+        
+        // Limpiar la URL para futuras visitas
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    }
+    
+    // Efecto de "enviando..." al hacer clic en el botón
+    const form = document.getElementById('contact-form');
+    const button = document.getElementById('submit-button');
+    if (form && button) {
+      form.addEventListener('submit', function() {
+        const originalText = button.textContent;
+        button.disabled = true;
+        button.textContent = document.documentElement.lang === 'ca' 
+          ? 'Enviant...'
+          : document.documentElement.lang === 'es'
+            ? 'Enviando...'
+            : 'Sending...';
+            
+        // Si después de 5 segundos no se ha enviado, restaurar botón
+        setTimeout(() => {
+          if (button.disabled) {
+            button.disabled = false;
+            button.textContent = originalText;
+          }
+        }, 5000);
+      });
+    }
+  });
+</script>

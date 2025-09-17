@@ -1,0 +1,161 @@
+---
+// src/pages/[lang]/ofertas/[slug].astro
+export const prerender = false;
+
+import VolunteerLayout from "../../../layouts/VolunteerLayout.astro";
+import { getVolunteerOpportunity } from "../../../lib/volunteer";
+import { Picture } from "astro:assets";
+
+const { lang = "ca" } = Astro.params;
+const { slug } = Astro.params;
+
+const opportunity = await getVolunteerOpportunity(slug, lang);
+if (!opportunity) {
+  return Astro.redirect(`/${lang}/404`);
+}
+
+// Traducciones
+const translations = {
+  button: {
+    ca: "Torna a les ofertes",
+    es: "Volver a las ofertas",
+    en: "Back to offers",
+  },
+};
+
+// Procesar el contenido para añadir clases o estilos
+const processedContent = opportunity.content.rendered
+  .replace(
+    /<h2/g,
+    '<hr style="border-top-color: #EAEAEA" class="my-8 border-t"/><h2 style="color: #D3133A; font-size: 2rem; font-weight: bold;"',
+  )
+  // Eliminamos el primer hr si aparece al principio del contenido
+  .replace(/^<hr[^>]*>/, "")
+  .replace(
+    /<h2/g,
+    '<h2 style="color: #D3133A; font-size: 20px; font-weight: bold; line-height = 28px;"',
+  )
+  .replace(
+    /<ul class="wp-block-list">/g,
+    '<ul class="list-disc pl-6 space-y-2 mb-6">',
+  );
+---
+
+<VolunteerLayout lang={lang} title={opportunity.acf.titulo}>
+  <main class="max-w-4xl mx-auto px-4 py-8 md:mt-20 font-poppins">
+    <!-- Título principal -->
+    <h1 class="text-4xl font-bold text-center mb-8 text-gray-900">
+      {opportunity.acf.titulo}
+    </h1>
+
+    <div class="md:columns-2 md:gap-[50px]">
+      <!-- Imagen -->
+      <img
+        src={opportunity.acf.imagen}
+        alt={opportunity.acf.titulo}
+        class="w-full h-50 object-cover rounded-xl shadow-lg mb-8"
+        loading="eager"
+      />
+
+      <!-- Ubicación y fechas -->
+      <div class="mb-8 space-y-2">
+        <div class="flex items-center gap-2">
+          <Picture
+            src="/images/ofertas/location.png"
+            formats={["avif", "webp"]}
+            alt="Icona Localització"
+            width="35"
+            height="35"
+          />
+          <p class="text-xl font-bold text-gray-900">
+            {opportunity.acf.ciudad}
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <Picture
+            src="/images/ofertas/time.png"
+            formats={["avif", "webp"]}
+            alt="Icona Temps"
+            width="35"
+            height="35"
+          />
+          <div>
+            <p class="text-xl font-bold text-gray-900">
+              {opportunity.acf.fecha_comienzo} - {
+                opportunity.acf.fecha_final
+              }<br />
+              {opportunity.acf.duracion}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenido estructurado -->
+      <article>
+        <div set:html={processedContent} />
+      </article>
+
+      <!-- Contenido para enviar -->
+      <div class="mt-12 p-2 bg-[#EAEAEA] rounded-[5px] border border-[#D3133A]">
+        <h2 class="text-xl font-bold text-brand text-center">PER APLICAR:</h2>
+
+        <ol class="list-decimal pl-6">
+          <li class="font-medium">
+            Fer un perfil CES (Cos Europeu de Solidaritat)
+            <div class="mt-1">
+              <i class="fas fa-arrow-right"></i>
+              <a
+                href="https://youth.europa.eu/solidarity_es"
+                target="_blank"
+                class="font-bold hover:underline inline-flex items-center gap-1"
+              >
+                Registrat aquí
+              </a>
+            </div>
+          </li>
+
+          <li class="font-medium">
+            Preparar el teu CV i carta de motivació en anglès
+          </li>
+
+          <li class="font-medium">
+            Enviar els documents a
+            <a href="mailto:esc@vibria.org" class="font-bold hover:underline">
+              esc@vibria.org
+            </a>
+            amb el títol "ESC Volunteering in (pais)"
+          </li>
+        </ol>
+      </div>
+
+      <!-- Botón de volver -->
+      <div class="text-center mt-6">
+        <a
+          href={`/${lang}/ofertes-${lang}`}
+          class="bg-brand text-white px-8 py-3 rounded-full font-bold hover:bg-brand-dark transition-colors inline-block"
+        >
+          {translations.button[lang]}
+        </a>
+      </div>
+    </div>
+  </main>
+</VolunteerLayout>
+
+<style>
+  :root {
+    --brand-color: #d3133a;
+    --brand-color-dark: #b10b2e;
+  }
+
+  .text-brand {
+    color: var(--brand-color);
+  }
+
+  .bg-brand {
+    background-color: var(--brand-color);
+  }
+
+  .hover\:bg-brand-dark:hover {
+    background-color: var(--brand-color-dark);
+  }
+</style>

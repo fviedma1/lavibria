@@ -1,0 +1,118 @@
+---
+import { getFooterInfo } from "../lib/footer";
+import { getCurrentLanguage } from "../lib/lang";
+import { Picture } from 'astro:assets';
+
+// Obtener idioma actual
+const path = Astro.url.pathname;
+const language = getCurrentLanguage(path);
+
+// Obtener datos del footer
+const footerData = await getFooterInfo(language);
+
+// Función para limpiar etiquetas innecesarias
+const sanitizeContent = (content) => {
+    return content
+        .replace(/<\/?(strong|em|s)>/gi, ""); // Quita <strong>, <em> y <s> pero deja el texto
+};
+
+// Función para extraer imágenes del contenido renderizado
+const extractImageAndRemove = (content) => {
+    if (!content) return { img: null, cleanContent: content };
+    
+    const imgRegex = /<img.*?src=["'](.*?)["'].*?>/i;
+    const match = content.match(imgRegex);
+    
+    return {
+        img: match ? match[1] : null,
+        cleanContent: content.replace(imgRegex, "") // Elimina la imagen del contenido
+    };
+};
+
+// Procesar todas las entradas del footer
+const postsWithImages = footerData.map((post) => {
+    const { img, cleanContent } = extractImageAndRemove(post.content.rendered);
+    return { ...post, img, cleanContent: sanitizeContent(cleanContent) };
+});
+---
+
+<footer class="relative z-[100] bg-[var(--color-primary)] text-white py-2 md:py-4 font-poppins mt-auto">
+    <div class="container mx-auto px-4">
+        <!-- Desktop layout (hidden on mobile) -->
+        <div class="hidden md:flex md:justify-between md:items-center md:py-3">
+            <!-- Social media icons for desktop -->
+            <div class="flex items-center space-x-4">
+                <a href="https://www.instagram.com/vibria.intercultural/" target="_blank" class="text-white hover:text-gray-200 transition-transform hover:scale-110">
+                    <Picture src="/images/rrss/instagram.png" formats={['avif', 'webp']} alt="Icona Instagram" width="32" height="32" />
+                </a>
+                <a href="https://www.tiktok.com/@lavibria" target="_blank" class="text-white hover:text-gray-200 transition-transform hover:scale-110">
+                    <Picture src="/images/rrss/tiktok.png" formats={['avif', 'webp']} alt="Icona Tiktok" width="32" height="32" />
+                </a>
+                <a href="https://radiovibria.com/tots-els-podcasts/" target="_blank" class="text-white hover:text-gray-200 transition-transform hover:scale-110">
+                    <Picture src="/images/rrss/spotify.png" formats={['avif', 'webp']} alt="Icona Spotify" width="32" height="32" />
+                </a>
+                <a href="https://www.youtube.com/@LaVibria" target="_blank" class="text-white hover:text-gray-200 transition-transform hover:scale-110">
+                    <Picture src="/images/rrss/youtube.png" formats={['avif', 'webp']} alt="Icona Youtube" width="32" height="32" />
+                </a>
+                <a href="https://www.facebook.com/vibria.intercultural/" target="_blank" class="text-white hover:text-gray-200 transition-transform hover:scale-110">
+                    <Picture src="/images/rrss/facebook.png" formats={['avif', 'webp']} alt="Icona Facebook" width="32" height="32" />
+                </a>
+            </div>
+            
+            <!-- Contact information for desktop -->
+            <div class="flex items-center space-x-6">
+                {postsWithImages.map(post => (
+                    <div class="text-white flex items-center gap-2">
+                        {post.img && (
+                            <Picture src={post.img} formats={['avif', 'webp']} alt="Imagen del footer" width="22" height="22"/>
+                        )}
+                        <div set:html={post.cleanContent} class="text-sm whitespace-nowrap overflow-hidden text-ellipsis max-w-[200px]" />
+                    </div>
+                ))}
+            </div>
+        </div>
+
+        <!-- Mobile layout (hidden on desktop) -->
+        <div class="flex flex-col space-y-2 md:hidden">
+            <!-- Sección Contacto para móvil -->
+            <div class="flex-1">
+                <div class="space-y-2 p-2">
+                    {postsWithImages.map(post => (
+                        <div class="text-white flex items-center gap-2">
+                            {post.img && (
+                                <Picture src={post.img} formats={['avif', 'webp']} alt="Imagen del footer" width="22" height="22"/>
+                            )}
+                            <div set:html={post.cleanContent} class="text-sm" />
+                        </div>
+                    ))}
+                </div>
+            </div>
+            
+            <!-- Sección Redes Sociales (solo móvil) -->
+            <div class="flex justify-center space-x-4 py-1">
+                <a href="https://www.instagram.com/vibria.intercultural/" target="_blank" class="text-white hover:text-gray-200">
+                    <Picture src="/images/rrss/instagram.png" formats={['avif', 'webp']} alt="Icona Instagram" width="30" height="30" />
+                </a>
+                <a href="https://www.tiktok.com/@lavibria" target="_blank" class="text-white hover:text-gray-200">
+                    <Picture src="/images/rrss/tiktok.png" formats={['avif', 'webp']} alt="Icona Tiktok" width="30" height="30" />
+                </a>
+                <a href="https://radiovibria.com/tots-els-podcasts/" target="_blank" class="text-white hover:text-gray-200">
+                    <Picture src="/images/rrss/spotify.png" formats={['avif', 'webp']} alt="Icona Spotify" width="30" height="30" />
+                </a>
+                <a href="https://www.youtube.com/@LaVibria" target="_blank" class="text-white hover:text-gray-200">
+                    <Picture src="/images/rrss/youtube.png" formats={['avif', 'webp']} alt="Icona Youtube" width="30" height="30" />
+                </a>
+                <a href="https://www.facebook.com/vibria.intercultural/" target="_blank" class="text-white hover:text-gray-200">
+                    <Picture src="/images/rrss/facebook.png" formats={['avif', 'webp']} alt="Icona Facebook" width="30" height="30" />
+                </a>
+            </div>
+        </div>
+
+        <!-- Derechos de autor -->
+        <div class="mt-2 border-t border-white/10 pt-2 text-center">
+            <p class="text-white/50 text-xs">
+                Copyright © 2025 La Víbria Intercultural | All rights reserved. | website made by Léa Laffitte & copernic.cat
+            </p>
+        </div>
+    </div>
+</footer>

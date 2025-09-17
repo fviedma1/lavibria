@@ -1,0 +1,45 @@
+---
+import VolunteerCard from "./VolunteerCardsComponent.astro";
+import { getCategoryColor } from "../lib/config.js";
+
+const { opportunities, lang = "ca", currentSlug } = Astro.props;
+
+// Usar el slug que viene como prop, no el de Astro.params
+const slug = currentSlug || `vol-eu-${lang}`;
+
+// Elimina sufijos de idioma como -ca, -es, -en
+function cleanSlug(slug) {
+  if (!slug) return '';
+  return slug.replace(/-(ca|es|en)$/, '');
+}
+
+function formatSlug(slug) {
+  if (!slug) return '';
+  return slug
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, l => l.toUpperCase());
+}
+
+const title = formatSlug(cleanSlug(slug));
+
+// Obtener el color de la categoría basado en el slug actual
+const categoryColor = getCategoryColor(slug);
+
+// console.log('VolunteerListComponent - slug:', slug, 'color:', categoryColor);
+---
+
+<div class="w-full max-w-7xl mx-auto">
+  <h1 
+    class="hidden md:block font-poppins font-extrabold text-[30px] leading-[30px] text-center mb-8"
+    style={`color: ${categoryColor};`}
+  >
+    {title}
+  </h1>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {
+      opportunities.map((opportunity) => (
+        <VolunteerCard opportunity={opportunity} lang={lang} currentSlug={slug} />
+      ))
+    }
+  </div>
+</div>

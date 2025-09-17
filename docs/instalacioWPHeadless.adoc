@@ -1,0 +1,172 @@
+= Guia d'Instal·lació de WordPress en Local
+
+== Índex
+
+. Crear la Carpeta i el Fitxer `docker-compose.yml`
+. Llançar Docker
+. Eliminar Volums
+. Solució d'Errors
+. Estructura de Carpetes
+. Instal·lar l'Última Versió d'Astro
+. Guia de Configuració de WordPress Headless
+.. Modificar el Fitxer `functions.php`
+. Plugins
+
+== Crear la Carpeta i el Fitxer `docker-compose.yml`
+
+Primer, crea una carpeta i dins d'ella, crea un fitxer anomenat `docker-compose.yml` amb el següent contingut:
+
+[source,yaml]
+----
+version: '3.8'
+
+services:
+  wordpress:
+    image: wordpress:latest
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - ./wordpress:/var/www/html 
+
+  db:
+    image: mariadb:latest
+    restart: always
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ./db_data:/var/lib/mysql 
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root
+----
+
+== Llançar Docker
+
+Per llançar Docker, executa el següent comandament:
+
+[source,bash]
+----
+docker-compose up -d
+----
+
+== Eliminar Volums
+
+Si desitges eliminar els volums, executa el següent comandament:
+
+[source,bash]
+----
+docker-compose down -v
+----
+
+== Solució d'Errors
+
+Si trobes algun error, executa els següents comandaments:
+
+[source,bash]
+----
+x
+----
+
+[source,bash]
+----
+x
+----
+
+== Estructura de Carpetes
+
+Aquests comandaments crearan l'estructura de carpetes necessària per començar amb la instal·lació de WordPress.
+
+Credencials d'accés:
+* Usuari: `vibria`
+* Contrasenya: `vibria@2025`
+
+Amb aquests passos, ja tindràs instal·lat WordPress en local.
+Ara haurem de configurar WordPress en mode headless. Per fer-ho, segueix els passos de la guia de configuració de WordPress Headless.
+
+== Instal·lar l'Última Versió d'Astro
+
+Per instal·lar l'última versió d'Astro, segueix els passos següents en el teu terminal:
+
+[source,bash]
+----
+npm install -g astro@latest
+----
+
+Amb aquests passos, ja tindràs instal·lat Astro en local. Ara ja pots començar a treballar amb Astro.
+
+== Guia de Configuració de WordPress Headless
+
+Per configurar WordPress en mode headless, segueix els següents passos:
+
+=== Modificar el Fitxer `functions.php`
+
+1. Ves a la carpeta `wp-content > themes > el-nom-del-tema > functions.php`.
+2. Afegeix el següent codi al fitxer `functions.php`:
+
+[source,php]
+----
+function disable_wp_frontend(){
+    if (is_admin() || strpos($_SERVER['REQUEST_URI'], '/wp-json/') === 0){
+        return;
+    }
+
+    wp_redirect('http://localhost:3000/');
+    exit;
+}
+
+add_action('template_redirect','disable_wp_frontend');
+----
+
+Amb aquests passos, ja tindràs configurat WordPress en mode headless. Això redireccionarà la interfície frontal a la web d'Astro.
+
+== Plugins
+
+1. Polylang
+2. Custom Category Post Order
+3. Post Types Order
+
+== Astro Dinamico
+
+Canviem astro.config.mjs:
+[source]
+----
+// @ts-check
+import { defineConfig } from "astro/config";
+import tailwindcss from "@tailwindcss/vite";
+import node from "@astrojs/node"; // Importa el adaptador
+
+export default defineConfig({
+  output: 'server', // Habilitar SSR
+  adapter: node({
+    mode: 'standalone', // Modo de despliegue para Node.js
+  }),
+  vite: {
+    plugins: [tailwindcss()],
+  },
+});
+----
+
+Instal·lem un adaptador para manejar ssr (Server-Side Rendering), ya que astro no sabe manejarlo sin un adaptador
+
+el de node:
+npm install @astrojs/node
+
+npm run build
+
+Para simular un servidor de produccion en local
+npm run preview

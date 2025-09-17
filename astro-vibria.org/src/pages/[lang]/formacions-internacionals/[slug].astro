@@ -1,0 +1,127 @@
+---
+export const prerender = false;
+import VolunteerLayout from "../../../layouts/VolunteerLayout.astro";
+import { getFormacionsInternacionals } from "../../../lib/erasmus";
+import { Icon } from "astro-icon/components";
+
+const { lang = "ca" } = Astro.params;
+const { slug } = Astro.params;
+
+// Get all formations
+const formations = await getFormacionsInternacionals(lang);
+const formation = formations.find(form => form.slug === slug);
+
+if (!formation) {
+  return Astro.redirect(`/${lang}/404`);
+}
+
+// Translations
+const translations = {
+  button: {
+    ca: "Torna a les formacions",
+    es: "Volver a las formaciones",
+    en: "Back to formations",
+  },
+};
+
+// Process content to add classes or styles (similar to offers)
+const processedContent = formation.content?.rendered
+  ? formation.content.rendered
+      .replace(
+        /<h2/g,
+        '<hr style="border-top-color: #EAEAEA" class="my-8 border-t"/><h2 style="color: #81AEF6; font-size: 2rem; font-weight: bold;"',
+      )
+      // Eliminamos el primer hr si aparece al principio del contenido
+      .replace(/^<hr[^>]*>/, "")
+      .replace(
+        /<h2/g,
+        '<h2 style="color: #81AEF6; font-size: 20px; font-weight: bold; line-height: 28px;"',
+      )
+      .replace(
+        /<ul class="wp-block-list">/g,
+        '<ul class="list-disc pl-6 space-y-2 mb-6">',
+      )
+  : '';
+---
+
+<VolunteerLayout lang={lang} title={formation.title?.rendered || formation.acf?.titol || "Formació Internacional"}>
+  <main class="max-w-4xl mx-auto px-4 py-8 md:mt-20 font-poppins">
+    <!-- Main title -->
+    <h1 class="text-4xl font-bold text-center mb-8 text-gray-900">
+      {formation.acf?.titol || formation.title?.rendered || ""}
+    </h1>
+
+    <div class="md:columns-2 md:gap-[50px]">
+      <!-- Image -->
+      <img
+        src={formation.acf?.imagen || "/images/placeholder.svg"}
+        alt={formation.acf?.titol || formation.title?.rendered || ""}
+        class="w-full h-50 object-cover rounded-xl shadow-lg mb-8"
+        loading="eager"
+      />
+
+      <!-- Location and dates -->
+      <div class="mb-8 space-y-2">
+        <div class="flex items-center gap-2">
+          <Icon
+              name="mdi:map-marker"
+              class="w-8 h-8"
+              style={`color: #81AEF6;`}
+            />
+          <p class="text-xl font-bold text-gray-900">
+            {formation.acf?.ciudad || ""}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <Icon
+              name="mdi:clock-outline"
+              class="w-8 h-8"
+              style={`color: #81AEF6;`}
+            />
+          <div>
+            <p class="text-xl font-bold text-gray-900">
+              {formation.acf?.fecha_comienzo || ""} - {formation.acf?.fecha_final || ""}<br />
+              {formation.acf?.duracion || ""}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Structured content -->
+      <article>
+        <div set:html={processedContent} />
+      </article>
+
+      <!-- Application instructions -->
+      <div class="mt-12 p-4 bg-[#EAEAEA] rounded-lg border border-[#81AEF6]">
+        <h2 class="text-xl font-bold text-center" style="color: #81AEF6;">PER APLICAR:</h2>
+
+        <ol class="list-decimal pl-6 mt-4">
+          <li class="font-medium mb-2">
+            Preparar el teu CV i carta de motivació en anglès
+          </li>
+
+          <li class="font-medium">
+            Enviar els documents a
+            <a href="mailto:formacio@vibria.org" class="font-bold hover:underline">
+              formacio@vibria.org
+            </a>
+            amb el títol "Formació Internacional en {formation.acf?.ciudad || ""}"
+          </li>
+        </ol>
+      </div>
+
+      <!-- Back button -->
+      <div class="text-center mt-8">
+        <a
+          href={`/${lang}/formacions-internacionals`}
+          class="bg-[#81AEF6] text-white px-8 py-3 rounded-full font-bold hover:bg-[#6690D9] transition-colors inline-block"
+          style="box-shadow: 0 4px 0 rgba(0,0,0,0.1);"
+        >
+          {translations.button[lang] || translations.button.ca}
+        </a>
+      </div>
+    </div>
+  </main>
+</VolunteerLayout>

@@ -1,0 +1,36 @@
+---
+import Header from '../components/HeaderComponent.astro';
+import Footer from '../components/FooterComponent.astro';
+import '../styles/global.css';
+
+const { lang, title } = Astro.props;
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">	
+    <!-- Fix: Correct MIME type for PNG and ensure path is correct -->
+		<link rel="icon" type="image/png" href="/images/logo.png" />
+		<!-- Add additional favicon formats for better cross-browser support -->
+		<link rel="apple-touch-icon" href="/images/logo.png" />
+    <title>{title}</title>
+    <style>
+      :root {
+        --brand-color: #D3133A;
+      }
+      
+      body {
+        background-color: white;
+        padding-top: 3.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <Header {lang} />
+    <slot />
+    <Footer />
+  </body>
+</html>

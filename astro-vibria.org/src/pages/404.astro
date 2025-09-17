@@ -1,0 +1,44 @@
+---
+import Header from '../components/HeaderComponent.astro';
+import Footer from '../components/FooterComponent.astro';
+const { lang = 'ca' } = Astro.props;
+
+const translations = {
+  title: {
+    ca: 'Pàgina no trobada',
+    es: 'Página no encontrada',
+    en: 'Page not found'
+  },
+  button: {
+    ca: 'Torna a l\'inici',
+    es: 'Volver al inicio',
+    en: 'Back to home'
+  }
+};
+---
+
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 - {translations.title[lang]}</title>
+  </head>
+  <body>
+    <Header {lang} />
+    
+    <main class="container mx-auto px-4 py-12 text-center">
+      <h1 class="text-4xl font-bold mb-6">404</h1>
+      <p class="text-xl text-gray-600 mb-8">
+        {translations.title[lang]}
+      </p>
+      <a 
+        href={`/${lang}`}
+        class="inline-block bg-[var(--brand-color)] text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors"
+      >
+        {translations.button[lang]}
+      </a>
+    </main>
+    
+    <Footer />
+  </body>
+</html>
